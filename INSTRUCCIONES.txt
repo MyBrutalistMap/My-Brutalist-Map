@@ -1,0 +1,32 @@
+PARCHE DE CACHÉ — MY BRUTALIST MAP
+==================================
+
+Este parche evita que Chrome muestre una versión antigua del listado de
+edificios después de actualizar el Excel.
+
+1. Cierra la ventana negra de previsualización, si está abierta.
+
+2. Copia todo el contenido de esta carpeta dentro de la carpeta principal de
+   tu proyecto My Brutalist Map.
+
+3. Cuando Windows lo pregunte, acepta reemplazar los archivos existentes.
+   El parche reemplaza:
+
+   - previsualizar_web.bat
+   - previsualizar_web.sh
+   - tools/export_buildings.py
+
+   Y añade:
+
+   - tools/preview_server.py
+
+4. No borres ni reemplaces tu archivo:
+
+   private/Control_def.xlsx
+
+5. Ejecuta actualizar_web.bat. El programa actualizará los edificios y añadirá
+   automáticamente una nueva versión al enlace de datos de index.html.
+
+6. Ejecuta previsualizar_web.bat. La web se abrirá con la caché desactivada.
+
+A partir de este momento no será necesario usar navegación privada ni Ctrl+F5.

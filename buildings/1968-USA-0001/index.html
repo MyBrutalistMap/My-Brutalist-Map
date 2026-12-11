@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="es" http-equiv="Content-Language"/>
+<title>Boston City Hall — My Brutalist Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&amp;family=Space+Grotesk:wght@500;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
+    :root {
+      --bg:#1a1a1a;
+      --card:#2a2a2a;
+      --text:#f0f0f0;
+      --muted:#b5b5b5;
+      --border:#111;
+      --accent:#ffd400;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font-family:'Inter', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+    }
+    header{
+      position:sticky; top:0; z-index:1000;
+      background:#1f1f1f; border-bottom:3px solid #000;
+    }
+    .wrap{ max-width:1100px; margin:0 auto; padding:14px 18px; display:flex; align-items:center; gap:12px; }
+    .brand{ display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; }
+    h1{ margin:0; font-size:22px; letter-spacing:.5px; text-transform:uppercase; font-family:'Space Grotesk','Inter',ui-sans-serif; }
+
+    main{ max-width:1100px; margin:0 auto; padding:20px; display:grid; grid-template-columns: 1fr; gap:20px; }
+    @media (min-width: 980px){ main{ grid-template-columns: 360px 1fr; } }
+
+    .card{ background:var(--card); border:2px solid var(--accent); border-radius:10px; box-shadow:5px 5px 0 #000; }
+    .card .content{ padding:18px; }
+    .muted{ color:var(--muted); }
+    a{ color:var(--accent); text-decoration:none; font-weight:700; }
+
+    .meta-grid{ display:grid; grid-template-columns: 1fr; gap:10px; }
+    .kv{ display:grid; grid-template-columns: 120px 1fr; gap:8px; }
+    .kv .k{ color:#ddd; font-weight:700; text-transform:uppercase; font-size:12px; letter-spacing:.3px; }
+    .kv .v{ color:#fff; font-weight:700; }
+
+    .hero{ padding:22px 22px 4px; }
+    .title{ font-family:'Space Grotesk', 'Inter', ui-sans-serif; font-size:28px; margin:0 0 6px; text-transform:uppercase; }
+    .subtitle{ margin:0; color:var(--muted); font-size:13px; }
+
+    .desc{ line-height:1.6; font-size:15px; color:#e8e8e8; }
+    .figs{ display:grid; grid-template-columns: 1fr; gap:12px; }
+    figure{ margin:0; }
+
+    /* Imágenes con hover y transición */
+    .fig img{
+      width:100%; border-radius:10px; display:block;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+      cursor: zoom-in;
+      will-change: transform;
+    }
+    .fig img:hover{
+      transform: scale(1.03);
+      box-shadow: 0 10px 28px rgba(0,0,0,.45);
+      filter: saturate(1.03);
+    }
+    @media (prefers-reduced-motion: reduce){
+      .fig img{ transition:none; }
+    }
+
+    .fig figcaption{ margin-top:6px; font-size:13px; color:#bbb; }
+
+    @media (min-width: 700px){
+      .figs{ grid-template-columns: repeat(3, 1fr); }
+      .hero{ padding:22px; }
+    }
+
+    footer{ max-width:1100px; margin:0 auto; padding:0 20px 24px; color:#8a8a8a; font-size:12px; }
+
+    /* Lightbox */
+    .lb-backdrop[hidden]{ display:none; }
+    .lb-backdrop{
+      position:fixed; inset:0; z-index:2000;
+      background: rgba(0,0,0,.8);
+      display:flex; align-items:center; justify-content:center;
+      padding:24px;
+    }
+    .lb-dialog{
+      position:relative; max-width: min(96vw, 1200px); max-height: 90vh;
+      display:flex; flex-direction:column; gap:10px;
+      outline: none;
+      animation: lb-in .14s ease;
+    }
+    @keyframes lb-in{ from{ transform: scale(.98); opacity:0 } to{ transform: scale(1); opacity:1 } }
+    .lb-viewport{
+      position:relative; display:flex; align-items:center; justify-content:center;
+      max-height:80vh;
+    }
+    .lb-img{
+      max-width:100%; max-height:80vh; object-fit:contain; border-radius:12px;
+      background:#111;
+      user-select:none;
+    }
+    .lb-caption{
+      color:#ddd; font-size:14px; text-align:center;
+    }
+    .lb-close{
+      position:absolute; top:-12px; right:-12px;
+      border:none; border-radius:999px; width:38px; height:38px;
+      display:grid; place-items:center;
+      font-size:22px; line-height:1; cursor:pointer;
+      background:var(--accent); color:#000; box-shadow:0 6px 16px rgba(0,0,0,.4);
+    }
+    .lb-close:hover{ filter: brightness(1.05); }
+
+    /* Controles de navegación */
+    .lb-nav{
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between;
+      pointer-events:none;
+    }
+    .lb-arrow{
+      pointer-events:auto;
+      border:none; background:rgba(0,0,0,.35); color:#fff;
+      width:44px; height:56px; border-radius:10px;
+      display:grid; place-items:center; cursor:pointer;
+      font-size:22px;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .lb-arrow:hover{ background:rgba(0,0,0,.5); transform: scale(1.03); }
+    .lb-arrow:focus{ outline:2px solid var(--accent); outline-offset:2px; }
+
+    .no-scroll{ overflow:hidden; }
+  </style>
+<style>
+#description-collapsible #toggle-description{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent); /* yellow text */
+  border: 2px solid var(--accent); /* yellow border */
+  background: transparent;
+  border-radius: 9999px;
+  padding: 0.45rem 0.9rem;
+  margin-top: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+#description-collapsible #toggle-description:hover,
+#description-collapsible #toggle-description:focus{
+  background-color: var(--accent);
+  color: #000; /* black text when background is yellow */
+}
+</style><style>
+/* Collapsible description tuned to show ~6 lines on load */
+#description-collapsible{
+  --collapsed-lines: 6;           /* initial lines visible (set 5–8 as needed) */
+  --line-height: 1.6;             /* keep in sync with .desc line-height */
+  --collapsed-height: calc(var(--collapsed-lines) * 1em * var(--line-height));
+  max-width: 80ch;
+}
+#description-collapsible .desc{
+  text-align: justify;
+  line-height: var(--line-height);
+  position: relative;
+  overflow: hidden;
+}
+#description-collapsible .desc > p{
+  margin: 0 0 0.75em;
+}
+#description-collapsible .desc.is-collapsed{
+  /* Add a small margin allowance so paragraph spacing doesn't get cut mid-line */
+  max-height: calc(var(--collapsed-height) + 0.75em);
+}
+#description-collapsible .desc.is-collapsed::after{
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2.8em;
+  background: linear-gradient(to bottom, rgba(42,42,42,0), var(--card, #2a2a2a));
+  pointer-events: none;
+}
+#description-collapsible .desc.is-expanded{
+  max-height: 9999px; /* effectively 'auto' */
+}
+#description-collapsible #toggle-description{
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  background: transparent;
+  border-radius: 9999px;
+  padding: 0.45rem 0.9rem;
+  margin-top: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+#description-collapsible #toggle-description:hover,
+#description-collapsible #toggle-description:focus{
+  background-color: var(--accent);
+  color: #000;
+}
+</style></head>
+<body>
+<header>
+<div class="wrap">
+<div class="brand">
+<svg aria-hidden="true" fill="none" height="22" viewbox="0 0 24 24" width="22" xmlns="http://www.w3.org/2000/svg">
+<path d="M3 21V8l9-5 9 5v13" stroke="#ffd400" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<h1>My Brutalist Map</h1>
+</div>
+</div>
+</header>
+<main>
+<!-- Left column: metadata -->
+<aside class="card">
+<div class="content">
+<div class="hero">
+<h2 class="title">Boston City Hall</h2>
+<p class="subtitle">Boston, Massachusetts, United States</p>
+</div>
+<div class="meta-grid">
+<div class="kv"><div class="k">Name</div><div class="v">Boston City Hall</div></div>
+<div class="kv"><div class="k">Architect</div><div class="v">Kallmann McKinnell &amp; Knowles</div></div>
+<div class="kv"><div class="k">Year</div><div class="v">1968</div></div>
+<div class="kv"><div class="k">Site</div><div class="v">Boston, Massachusetts, United States</div></div>
+<div class="kv"><div class="k">Condition</div><div class="v">Operational</div></div>
+<div class="kv"><div class="k">Category</div><div class="v">Government</div></div>
+</div>
+</div>
+</aside>
+<!-- Right column: description + figures -->
+<section class="card">
+<div class="content">
+<h3 style="margin:0 0 8px; text-transform:uppercase; letter-spacing:.4px">Description</h3>
+<div id="description-collapsible"><div class="desc is-collapsed"><p>Boston City Hall, completed in 1968, stands as one of the most emblematic and controversial examples of Brutalist architecture in the United States. Conceived during a period when civic architecture sought to embody both democratic ideals and modernist innovation, the building is as much a political statement as it is an architectural artifact. Designed by the architectural team of Kallmann McKinnell &amp; Knowles, the structure immediately distinguished itself from the surrounding urban fabric through its monumental scale, stark geometric composition, and unapologetically raw materiality. While it has sparked debate for decadesoften regarded either as a masterpiece of civic modernism or as an alienating and austere presenceBoston City Hall remains a vital study in Brutalisms expressive potential.<p>
+<p>At the heart of its design lies the Brutalist ethos: an architectural movement that thrived from the 1950s through the 1970s, rooted in modernism but characterized by an emphasis on sculptural forms, honesty of materials, and a rejection of decorative excess. Boston City Hall encapsulates these principles vividly. Constructed primarily from poured-in-place concrete, the building wears its material truth on its surface. The texture of the wooden forms used to mold the concrete is still visible in its faade, reinforcing Brutalisms emphasis on tactility and the celebration of construction as an aesthetic in itself.<p>
+<p>The buildings overall form is strikingly asymmetrical and deliberately fragmented, breaking away from the glass-and-steel corporate boxes that defined mid-century modernism. Its massing consists of a series of interlocking volumes, cantilevers, and recesses that create a sense of sculptural dynamism. Instead of smooth uniformity, Boston City Hall asserts itself with a raw, almost fortress-like solidity. Each section of the building is articulated with great clarity, a hallmark of Brutalisms functionalist approach. Offices, council chambers, and service spaces are expressed outwardly, allowing the buildings exterior to reflect its interior organization.<p>
+<p>A central tenet of the design was the idea that architecture should physically and symbolically express the functions it houses. This philosophy is most evident in the treatment of the council chamber, which protrudes boldly from the buildings north faade as a massive concrete block. Its imposing presence communicates the importance of civic deliberation, both as a physical centerpiece of the structure and as a symbolic cornerstone of democracy. In contrast, administrative offices are grouped in the upper tiers, marked by a repetitive grid of recessed windows, suggesting bureaucratic regularity. The public entryway, recessed under an expansive cantilever, emphasizes accessibility and transparency, even if in practice the sheer monumentality can feel intimidating.<p>
+<p>The design also reflects an ambition to connect with Bostons historical identity. The architects sought to reinterpret the robust masonry of the citys colonial and 19th-century civic buildings in a modern idiom. Instead of brick and stone, they used concrete as the primary medium, believing it to be both modern and timeless, capable of conveying gravitas. The rhythm of deep shadows across its faades and the massive, load-bearing expression of its structure were meant to echo the permanence and solemnity associated with traditional civic architecture. Thus, Boston City Hall was envisioned as a bridge between Bostons past and its future.<p>
+<p>Inside, the Brutalist vocabulary continues. Circulation is organized around a dramatic central staircase that rises through the core of the building, lit by narrow slots of daylight. The interiors emphasize exposed concrete walls, open voids, and stark geometries that reinforce the sense of structural honesty. While some critics have found the interiors to be cold or oppressive, others recognize them as a powerful spatial experience, forcing visitors to reckon with the weight and seriousness of civic life. The building deliberately avoids superficial comfort, instead aiming to inspire awe, respect, and a sense of public responsibility.<p>
+<p>Boston City Hall also plays a critical role in shaping its urban context. It anchors Government Center, a vast public plaza that replaced the historic Scollay Square. The plaza, paved in red brick and devoid of greenery, reflects the same Brutalist sensibilities of stark openness and monumental scale. The intention was to create a modern civic stage where citizens could gather, protest, and celebrate. However, the immense scale and minimal amenities have led many to criticize the plaza as bleak and uninviting. The interplay between the building and its plaza has thus become part of the broader debate about the successes and failures of Brutalist urbanism.<p>
+<p>Criticism of the building has been consistent since its opening. Many Bostonians find its monumental scale overwhelming and its austere aesthetic alienating. Its fortress-like presence can feel disconnected from the human scale of the city, and its raw concrete exterior often weathers poorly, reinforcing perceptions of decay. Yet for architects, historians, and admirers of Brutalism, Boston City Hall is a landmark of civic modernism, an exemplar of an architectural moment that dared to reject commercial polish in favor of social expression. It was ranked in a 1976 American Institute of Architects survey as one of the most significant buildings in the nation, even as local opinion remained sharply divided.<p>
+<p>Brutalism, by its nature, was never meant to be universally loved. It thrives on provocation, challenging conventional notions of beauty and comfort. In this sense, Boston City Hall is true to its ethos. It refuses to recede into the background; instead, it forces confrontation with questions about the role of government, the meaning of public space, and the responsibilities of civic architecture. Its monumental, almost uncompromising aesthetic serves as a reminder that government is not about ease or consumerism, but about deliberation, structure, and permanence.<p>
+<p>In recent years, renewed appreciation for Brutalism has sparked fresh debates about the preservation and adaptation of Boston City Hall. Advocates argue that its architectural value, both as a work of art and as a cultural artifact, demands respect and care. Others continue to view it as an outdated relic, suggesting demolition or radical transformation. Yet the endurance of these debates underscores the buildings cultural impact. Few civic structures elicit such passionate responses, and fewer still maintain such relevance more than half a century after their completion.<p>
+<p>Ultimately, Boston City Hall embodies the ambition, complexity, and contradictions of Brutalist architecture. It is at once monumental and fragmented, symbolic and functional, democratic and authoritarian in its presence. Its rough concrete surfaces, dramatic massing, and expressive articulation of program make it a quintessential example of Brutalisms ideals. While it may never win universal affection, its power lies precisely in its refusal to conform. It stands as a bold experiment in civic design, an architectural statement that continues to provoke thought, debate, and reflection on the role of architecture in shaping democratic life.<p>
+</p></p></p></p></p></p></p></p></p></p></p></p></p></p></p></p></p></p></p></p></p></p></div><button aria-expanded="false" id="toggle-description" style="margin-top: 0.5rem;" type="button">Show more</button></div>
+<h3 style="margin:18px 0 8px; text-transform:uppercase; letter-spacing:.4px">PICTURES</h3>
+<div class="figs">
+<figure class="fig">
+<img alt="RELLENAR" src="figures/1.jpg"/>
+<figcaption>-</figcaption>
+</figure>
+<figure class="fig">
+<img alt="RELLENAR" src="figures/2.jpg"/>
+<figcaption>-</figcaption>
+</figure>
+<figure class="fig">
+<img alt="RELLENAR" src="figures/3.jpg"/>
+<figcaption>-</figcaption>
+</figure>
+<figure class="fig">
+<img alt="RELLENAR" src="figures/4.jpg"/>
+<figcaption>-</figcaption>
+</figure>
+<figure class="fig">
+<img alt="RELLENAR" src="figures/5.jpg"/>
+<figcaption>-</figcaption>
+</figure>
+<figure class="fig">
+<img alt="RELLENAR" src="figures/6.jpg"/>
+<figcaption>-</figcaption>
+</figure>
+</div>
+</div>
+</section>
+</main>
+<!-- Lightbox con navegación circular -->
+<div aria-labelledby="lb-caption" aria-modal="true" class="lb-backdrop" hidden="" id="lightbox" role="dialog">
+<div class="lb-dialog" tabindex="-1">
+<button aria-label="Cerrar" class="lb-close" id="lb-close">×</button>
+<div class="lb-viewport">
+<img alt="" class="lb-img" id="lb-img"/>
+<div aria-hidden="false" class="lb-nav">
+<button aria-label="Imagen anterior" class="lb-arrow" id="lb-prev" title="Anterior (←)">❮</button>
+<button aria-label="Imagen siguiente" class="lb-arrow" id="lb-next" title="Siguiente (→)">❯</button>
+</div>
+</div>
+<p class="lb-caption" id="lb-caption"></p>
+</div>
+</div>
+<footer>
+    © My Brutalist Map · Supported by Universitat Polit&egravecnica de Val&egravencia.
+  </footer>
+<!-- JS para apertura/cierre del lightbox y navegación circular -->
+<script>
+    (function(){
+      const backdrop = document.getElementById('lightbox');
+      const dialog   = backdrop.querySelector('.lb-dialog');
+      const imgEl    = document.getElementById('lb-img');
+      const capEl    = document.getElementById('lb-caption');
+      const closeBtn = document.getElementById('lb-close');
+      const prevBtn  = document.getElementById('lb-prev');
+      const nextBtn  = document.getElementById('lb-next');
+
+      const imgs = Array.from(document.querySelectorAll('.fig img'));
+      const figures = imgs.map(img => img.closest('figure'));
+
+      let current = -1;
+      let lastFocus  = null;
+      let startX = null; // para swipe
+
+      const wrap = (i) => (i + imgs.length) % imgs.length;
+
+      function show(index){
+        current = wrap(index);
+        const img = imgs[current];
+        const fig = figures[current];
+        const cap = fig ? (fig.querySelector('figcaption')?.textContent || '') : '';
+        imgEl.src = img.currentSrc || img.src;
+        imgEl.alt = img.alt || '';
+        capEl.textContent = cap;
+      }
+
+      function openLightbox(index){
+        show(index);
+        backdrop.hidden = false;
+        document.body.classList.add('no-scroll');
+        lastFocus = document.activeElement;
+        setTimeout(()=>dialog.focus(), 0);
+      }
+
+      function closeLightbox(){
+        backdrop.hidden = true;
+        imgEl.src = '';
+        capEl.textContent = '';
+        document.body.classList.remove('no-scroll');
+        if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+      }
+
+      // Click en miniaturas
+      imgs.forEach((img, idx)=>{
+        img.addEventListener('click', ()=> openLightbox(idx), {passive:true});
+      });
+
+      // Cierre por fondo
+      backdrop.addEventListener('click', (e)=>{
+        if (e.target === backdrop) closeLightbox();
+      });
+
+      // Botones
+      closeBtn.addEventListener('click', closeLightbox);
+      prevBtn.addEventListener('click', ()=> show(current - 1));
+      nextBtn.addEventListener('click', ()=> show(current + 1));
+
+      // Teclado
+      document.addEventListener('keydown', (e)=>{
+        if (backdrop.hidden) return;
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft') show(current - 1);
+        else if (e.key === 'ArrowRight') show(current + 1);
+      });
+
+      // Swipe (móvil / trackpads)
+      imgEl.addEventListener('touchstart', (e)=>{
+        startX = e.changedTouches[0].clientX;
+      }, {passive:true});
+      imgEl.addEventListener('touchend', (e)=>{
+        if (startX == null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40){
+          if (dx > 0) show(current - 1);
+          else show(current + 1);
+        }
+        startX = null;
+      }, {passive:true});
+
+      // Evitar scroll del fondo al hacer scroll sobre la imagen
+      dialog.addEventListener('wheel', (e)=>{
+        const atTop = dialog.scrollTop === 0 && e.deltaY < 0;
+        const atBottom = Math.ceil(dialog.scrollTop + dialog.clientHeight) >= dialog.scrollHeight && e.deltaY > 0;
+        if (atTop || atBottom) e.preventDefault();
+      }, {passive:false});
+    })();
+  </script>
+<script>
+(function(){
+  var wrapper = document.getElementById('description-collapsible');
+  if(!wrapper) return;
+  var btn = wrapper.querySelector('#toggle-description');
+  var content = wrapper.querySelector('.desc');
+  function setState(expanded){
+    if(expanded){
+      content.classList.remove('is-collapsed');
+      content.classList.add('is-expanded');
+      btn.textContent = 'Show less';
+      btn.setAttribute('aria-expanded','true');
+    } else {
+      content.classList.remove('is-expanded');
+      content.classList.add('is-collapsed');
+      btn.textContent = 'Show more';
+      btn.setAttribute('aria-expanded','false');
+    }
+  }
+  var expanded = false;
+  setState(expanded);
+  btn.addEventListener('click', function(){
+    expanded = !expanded;
+    setState(expanded);
+    if(!expanded){
+      // Scroll back to keep photos visible above fold
+      wrapper.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+  });
+})();
+</script></body>
+</html>

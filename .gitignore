@@ -1,0 +1,8 @@
+# The master workbook is private and is never published on GitHub Pages.
+/private/*.xlsx
+
+# Local and generated Python files.
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
