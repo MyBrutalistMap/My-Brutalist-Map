@@ -202,3 +202,4 @@ my-brutalist-map-github/
   connection.
 - Replace the starter `about.html`, `exhibitions.html`, `shop.html` and quiz
   page with the existing full project pages when they are ready.
+My Brutalist Map website.
