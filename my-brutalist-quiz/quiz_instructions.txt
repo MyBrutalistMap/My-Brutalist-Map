@@ -1,0 +1,80 @@
+My Brutalist Quiz — Instructions for Creating and Organising Questions
+
+1. Folder Structure
+   - Main folder: my-brutalist-quiz/
+   - Inside it:
+       • index.html  (game code)
+       • assets/     (all images)
+           ├─ level1/   ← Floor plans
+           ├─ level2/   ← Sections
+           ├─ level3/   ← Elevations
+           ├─ level4/   ← Churches
+           ├─ level5/   ← Housing estates
+           ├─ level6/   ← University buildings
+           ├─ level7/   ← Cultural centres
+           ├─ level8/   ← Sports facilities
+           ├─ level9/   ← Public offices
+           ├─ level10/  ← Libraries
+           ├─ level11/  ← Europe
+           ├─ level12/  ← Spain
+           ├─ level13/  ← United Kingdom
+           ├─ level14/  ← Latin America
+           ├─ level15/  ← North America
+           ├─ level16/  ← Asia
+           ├─ level17/  ← Africa
+           ├─ level18/  ← Oceania
+           ├─ level19/  ← Demolished icons
+           └─ level20/  ← Contemporary brutalism
+
+   - Use image names like 001.jpg, 002.jpg, etc. for consistency.
+
+2. How to Write Questions
+   - Each question in index.html under QUESTION_BANK is defined like this:
+     {
+       img: 'assets/level1/001.jpg',
+       text: 'Which building is this?',
+       answers: ['Torres Blancas','Barbican','Genex Tower','Trellick Tower'],
+       correctIndex: 0
+     }
+   - img: relative path to the image file.
+   - text: the question text.
+   - answers: four possible options.
+   - correctIndex: 0-based index of the correct answer (0 = first option).
+
+3. Rules
+   - Add at least 20 questions per level to avoid issues (game selects 20 at random).
+   - Keep image proportions consistent (preferably 4:3, JPG format).
+   - Maintain consistent naming for files (001.jpg, 002.jpg...).
+   - Organise questions clearly in the Excel template before transferring them into index.html.
+
+4. Workflow with Excel Template
+   - Fill the Excel sheet with Level, ImageFile, QuestionText, 4 answers, and CorrectIndex.
+   - Example row:
+       Level: 1
+       ImageFile: 001.jpg
+       QuestionText: Which building is this?
+       AnswerA: Torres Blancas
+       AnswerB: Barbican
+       AnswerC: Genex Tower
+       AnswerD: Trellick Tower
+       CorrectIndex: 0
+   - This makes it easier to manage questions in bulk.
+
+5. Suggested Workflow
+   - Collect images and place them into the correct assets/levelX/ folder.
+   - Fill in the Excel sheet for each question referencing the image name.
+   - Copy/paste or programmatically import these into QUESTION_BANK inside index.html.
+   - Always back up your Excel and index.html after changes.
+
+6. Scoring & Game Logic
+   - 20 questions per level.
+   - 30 seconds per question (if time runs out, counts as wrong).
+   - 5 points per correct answer (max 100 per level).
+   - End-of-level ranks:
+       0–49: Brutalism Novice
+       50–59: Brutalism Enthusiast
+       60–79: Brutalism Master
+       80–89: Brutalism Expert
+       90–100: Brutalism Super-Expert
+
+By following this manual and using the Excel template, you can keep your quiz content well-organised and easy to maintain.

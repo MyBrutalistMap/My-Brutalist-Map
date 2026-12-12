@@ -1,32 +1,42 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1a1a1a">
-  <title>About · My Brutalist Map</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=Space+Grotesk:wght@600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>About us — My Brutalist Map</title>
+  <style>
+    :root { --accent:#ffd400; }
+    body { background:#1a1a1a; color:#f0f0f0; font-family:Inter,system-ui,Arial; margin:0; }
+    header { position:sticky; top:0; background:#111; border-bottom:2px solid var(--accent); padding:12px 16px; display:flex; align-items:center; gap:10px; }
+    header a.home { color:var(--accent); font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    header a.home svg { width:20px; height:20px; }
+    main { padding:24px; display:grid; place-items:start; }
+    .card { background:#222; border:2px solid var(--accent); padding:18px; border-radius:10px; max-width:900px }
+    a { color:var(--accent); font-weight:700; text-decoration:none }
+  </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-wrap">
-      <a class="brand" href="index.html">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>My Brutalist Map</span>
-      </a>
-    </div>
+  <header>
+    <a class="home" href="index.html" aria-label="Back to map" title="Back to map">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M3 21V8l9-5 9 5v13" stroke="#ffd400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back to map
+    </a>
+    <h1 style="margin:0;font-size:18px;text-transform:uppercase;">About us</h1>
   </header>
-  <main class="simple-page">
-    <article class="card simple-card">
-      <p class="eyebrow">About the project</p>
-      <h1>Concrete stories around the world</h1>
-      <p>My Brutalist Map is an independent, growing atlas devoted to brutalist architecture: its buildings, designers, cities and changing states of conservation.</p>
-      <p>This starter page is ready to be replaced by the full project text.</p>
-      <a class="back-link" href="index.html">Return to the map</a>
-    </article>
+  <main>
+    <section class="card">
+      <p>We are a group of researchers dedicated to documenting and studying Brutalist architecture in all its diversity — from iconic concrete landmarks to forgotten local structures that still shape our urban landscapes.<p>
+      <p>Our project was born out of a shared fascination with the expressive power of Brutalism: its raw materials, its social ideals, and the tension between permanence and decay that defines so many of its works. But the field is vast — geographically, historically, and culturally — and no single group can capture it all. That's why this project is open, collaborative, and constantly evolving.</p>
+      <p>We invite architects, photographers, historians, and enthusiasts from all backgrounds to contribute. If you know of a building, archive, or story that deserves to be included, or if you have photos, plans, or personal memories to share, we would love to hear from you. Every contribution helps us expand and refine this collective map of Brutalism.<p>
+      <p>Our goal is not only to record structures, but also to understand the contexts and communities that produced them — and to preserve their memory before they disappear.</p>
+      <p>If you would like to support the project or collaborate, please get in touch. Together we can continue uncovering, documenting, and celebrating the brutal beauty of this architectural movement.</p>
+    </p>
+        
+        
+<p>Contact: <a href="mailto:mybrutalistmap@gmail.com">mybrutalistmap@gmail.com</a></p>
+    </section>
   </main>
 </body>
 </html>

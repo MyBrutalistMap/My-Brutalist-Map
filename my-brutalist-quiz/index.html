@@ -1,23 +1,386 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1a1a1a">
-  <title>Brutalism Quiz · My Brutalist Map</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=Space+Grotesk:wght@600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/styles.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>My Brutalist Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #1a1a1a; --card: #2a2a2a; --text: #f0f0f0; --muted: #aaaaaa;
+      --accent: #ffd400; --border: #ffd400; --ok: #7bd88f; --bad: #ff6b6b;
+      --warn: #ffb703;
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;font-family:'Inter',ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;color:var(--text);background:var(--bg)}
+    header{position:sticky;top:0;background:#1f1f1f;border-bottom:3px solid #000;z-index:1000}
+    header .wrap{max-width:1100px;margin:0 auto;padding:14px 18px;display:flex;gap:12px;align-items:center}
+    h1{margin:0;font-size:22px;letter-spacing:.5px;text-transform:uppercase;font-family:'Space Grotesk','Inter',ui-sans-serif,system-ui}
+    .top-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+    .top-actions button{background:none;border:none;padding:0;cursor:pointer}
+    .top-actions svg{transition:transform .2s ease,filter .2s ease;display:block}
+    .top-actions button:hover svg{transform:scale(1.18);filter:drop-shadow(0 0 6px var(--accent))}
+    main{max-width:1100px;margin:0 auto;padding:20px}
+    .card{background:var(--card);border:2px solid var(--accent);border-radius:10px;box-shadow:5px 5px 0 #000}
+    .card .content{padding:16px}
+    .muted{color:var(--muted)}
+    .view{display:none}.view.active{display:block}
+    /* 4 filas x 5 columnas, botones uniformes */
+    .levels-grid{display:grid;grid-template-columns:repeat(5,minmax(140px,1fr));gap:12px}
+    .level-btn{
+      border:2px solid var(--accent);
+      background:#111;color:var(--accent);
+      padding:16px;border-radius:10px;
+      font-weight:800;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;
+      box-shadow:4px 4px 0 #000;
+      text-align:center;
+      display:flex;align-items:center;justify-content:center;flex-direction:column;
+      line-height:1.15; gap:4px;
+      height:96px; /* tamaño uniforme */
+    }
+    .level-btn .label-line{font-size:12px;text-transform:none;font-weight:600;color:var(--text)}
+    .level-btn:hover,.level-btn:focus{outline:none;background:var(--accent);color:#000}
+    .hud{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border-bottom:2px solid var(--accent);background:#1f1f1f;border-radius:8px 8px 0 0}
+    .badge{border:2px solid var(--accent);color:var(--accent);padding:6px 10px;border-radius:8px;font-weight:800;background:#111}
+    .btn{border:2px solid var(--accent);background:#111;color:var(--accent);padding:10px 14px;border-radius:8px;font-weight:800;cursor:pointer;text-transform:uppercase;box-shadow:3px 3px 0 #000}
+    .btn:hover,.btn:focus{background:var(--accent);color:#000;outline:none}
+    .q-wrap{display:grid;grid-template-columns:1fr;gap:14px}
+    @media(min-width:900px){.q-wrap{grid-template-columns:1.1fr .9fr}}
+    .q-image{width:100%;aspect-ratio:4/3;background:#111;border:2px solid var(--accent);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .q-image img{width:100%;height:100%;object-fit:cover;display:block}
+    .answers{display:grid;grid-template-columns:1fr;gap:10px}
+    .answer{border:2px solid var(--accent);background:#111;color:var(--text);padding:12px 14px;border-radius:10px;cursor:pointer;text-align:left;font-weight:700}
+    .answer:hover,.answer:focus{outline:none;background:#222}
+    .answer.correct{background:#112a18;border-color:var(--ok)}
+    .answer.wrong{background:#2a1212;border-color:var(--bad)}
+    .progress{height:10px;border:2px solid var(--accent);border-radius:999px;background:#111;overflow:hidden}
+    .progress>span{display:block;height:100%;width:0%;background:var(--accent)}
+    .footer-actions{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:8px}
+    dialog{border:2px solid var(--accent);border-radius:10px;background:#111;color:var(--text);box-shadow:10px 10px 0 #000}
+    dialog::backdrop{background:rgba(0,0,0,.6)}
+    .score-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+    .score-grid div{padding:10px;border:2px solid var(--accent);border-radius:8px;background:#111}
+    .credits{font-size:12px;color:#bbb;margin-top:8px}
+    .timebar{height:8px;border:2px solid var(--accent);border-radius:999px;background:#111;overflow:hidden;margin:8px 0 0}
+    .timebar>span{display:block;height:100%;width:100%;background:var(--warn)}
+  </style>
 </head>
 <body>
-  <main class="simple-page">
-    <article class="card simple-card">
-      <p class="eyebrow">Test your eye</p>
-      <h1>Brutalism Quiz</h1>
-      <p>The quiz has its own folder and is ready for the existing full version to be copied here.</p>
-      <a class="back-link" href="../index.html">Return to the map</a>
-    </article>
+  <header>
+    <div class="wrap">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13" stroke="#ffd400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1>My Brutalist Quiz</h1>
+      <nav class="top-actions" aria-label="Actions">
+        <button id="toMenu" title="Back to main menu" aria-label="Back to main menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" stroke="#ffd400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-menu" class="view active">
+      <div class="card">
+        <div class="content">
+          <h2 style="margin:0 0 6px 0;">Choose your level</h2>
+          <p class="muted" style="margin-top:0">Twenty levels (1 = easy · 20 = expert). Each level covers a different category and consists of 20 random questions.</p>
+          <div id="levels" class="levels-grid" aria-label="Select level"></div>
+          <p class="credits">Tip: you can replay a level; questions are shuffled on each attempt.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-game" class="view">
+      <div class="card">
+        <div class="hud">
+          <span id="hud-level" class="badge" aria-live="polite">Level 1</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="badge" id="hud-q">Question 1/20</span>
+            <span class="badge" id="hud-score">Score 0</span>
+            <span class="badge" id="hud-timer" title="Time left">Time 30s</span>
+          </div>
+          <button class="btn" id="btn-exit">Exit</button>
+        </div>
+        <div class="content">
+          <div class="progress" aria-label="Progress"><span id="progress-bar"></span></div>
+          <div class="timebar" aria-label="Question time"><span id="timebar-fill"></span></div>
+          <div class="q-wrap" style="margin-top:12px;">
+            <div class="q-image" aria-live="polite">
+              <img id="q-img" alt="Question image" src="" />
+            </div>
+            <div>
+              <h3 id="q-text" style="margin:0 0 8px 0;">&nbsp;</h3>
+              <div id="answers" class="answers" role="group" aria-label="Answer options"></div>
+              <div class="footer-actions">
+                <button class="btn" id="btn-next" disabled>Next</button>
+                <button class="btn" id="btn-menu">Main menu</button>
+              </div>
+              <p class="muted" id="time-msg" style="margin:8px 0 0 0; min-height:1em;"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-result" class="view">
+      <div class="card">
+        <div class="content">
+          <h2 style="margin:0">Result</h2>
+          <div class="score-grid">
+            <div><strong>Level:</strong> <span id="res-level"></span></div>
+            <div><strong>Correct:</strong> <span id="res-correct"></span> / 20</div>
+            <div><strong>Score:</strong> <span id="res-score"></span></div>
+            <div><strong>Local best:</strong> <span id="res-best"></span></div>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span class="badge" id="res-rank">Brutalism Rank: —</span>
+            <span class="muted" id="res-note">Each correct answer = 5 points (max 100)</span>
+          </div>
+          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" id="res-retry">Retry level</button>
+            <button class="btn" id="res-menu">Main menu</button>
+          </div>
+          <p class="credits">Las preguntas se extraen aleatoriamente de un banco mayor (hasta 100 por nivel). Edita/amplía el <code>QUESTION_BANK</code> en el código.</p>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <dialog id="exit-dialog" aria-labelledby="exit-title">
+    <h3 id="exit-title" style="margin-top:0">Exit to main menu?</h3>
+    <p class="muted">You will lose your progress in this game.</p>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn" id="exit-cancel">Cancel</button>
+      <button class="btn" id="exit-confirm">Exit</button>
+    </div>
+  </dialog>
+
+  <footer style="max-width:1100px; margin: 10px auto 24px; padding: 0 16px; font-size:12px; color:#aaaaaa; text-align:center;">
+    © My Brutalist Map · Supported by Universitat Polit&egrave;cnica de Val&egrave;ncia.
+  </footer>
+
+  <script>
+    // ======================= BANCO DE PREGUNTAS =======================
+    const QUESTION_BANK = {
+      1: [
+        { img: 'assets/level1/001.jpg', text: 'Which city is Torres Blancas located in?', answers: ['Madrid','Barcelona','Bilbao','Valencia'], correctIndex: 0 },
+        { img: 'assets/level1/002.jpg', text: 'The Barbican Estate is in…', answers: ['París','Londres','Mánchester','Berlín'], correctIndex: 1 },
+        { img: 'assets/level1/003.jpg', text: 'Boston City Hall is an icon of…', answers: ['Art déco','Neoclásico','Brutalismo','High-tech'], correctIndex: 2 },
+        { img: 'assets/level1/004.jpg', text: 'Habitat 67 is located in…', answers: ['Toronto','Ottawa','Montreal','Quebec'], correctIndex: 2 },
+        { img: 'assets/level1/005.jpg', text: 'Trellick Tower is in…', answers: ['Glasgow','Manchester','Liverpool','Londres'], correctIndex: 3 },
+        { img: 'assets/level1/006.jpg', text: 'The original Unité d’Habitation is in…', answers: ['Marsella','Lyon','París','Nantes'], correctIndex: 0 },
+        { img: 'assets/level1/007.jpg', text: 'The National Theatre (1963–76) is located in…', answers: ['Londres','Dublín','Edimburgo','Cardiff'], correctIndex: 0 },
+        { img: 'assets/level1/008.jpg', text: 'Robin Hood Gardens was designed by…', answers: ['Lasdun','Goldfinger','Alison & Peter Smithson','Stirling & Gowan'], correctIndex: 2 },
+        { img: 'assets/level1/009.jpg', text: 'SESC Pompéia was designed by…', answers: ['Lina Bo Bardi','Oscar Niemeyer','Paulo Mendes da Rocha','Ruy Ohtake'], correctIndex: 0 },
+        { img: 'assets/level1/010.jpg', text: 'Signature material of brutalism:', answers: ['Hormigón visto','Acero inoxidable','Ladrillo cara vista','Madera laminada'], correctIndex: 0 },
+        { img: 'assets/level1/011.jpg', text: '“Béton brut” means…', answers: ['Hormigón armado','Hormigón crudo/visto','Hormigón pulido','Hormigón aligerado'], correctIndex: 1 },
+        { img: 'assets/level1/012.jpg', text: 'Robin Hood Gardens was located in…', answers: ['Birmingham','Londres','Leeds','Sheffield'], correctIndex: 1 },
+        { img: 'assets/level1/013.jpg', text: 'Decade of greatest brutalism boom:', answers: ['1940s','1950s','1960s','1980s'], correctIndex: 2 },
+        { img: 'assets/level1/014.jpg', text: 'The “Genex Tower” (Western City Gate) is in…', answers: ['Zagreb','Belgrado','Sarajevo','Sofía'], correctIndex: 1 },
+        { img: 'assets/level1/015.jpg', text: 'The Geisel Library belongs to…', answers: ['UC Berkeley','UCLA','UC San Diego','Stanford'], correctIndex: 2 },
+        { img: 'assets/level1/016.jpg', text: 'The “Barbican” complex includes…', answers: ['Sólo viviendas','Viviendas, artes y jardines','Sólo oficinas','Sólo teatro'], correctIndex: 1 },
+        { img: 'assets/level1/017.jpg', text: 'Who designed the Velasca Tower?', answers: ['BBPR','Gio Ponti','SOM','Aldo Rossi'], correctIndex: 0 },
+        { img: 'assets/level1/018.jpg', text: 'Trelew Town Hall (Chubut) is an example of…', answers: ['Neoclásico','Brutalismo','Postmodernismo','Neogótico'], correctIndex: 1 },
+        { img: 'assets/level1/019.jpg', text: 'Which building is NOT brutalist?', answers: ['Barbican Estate','Boston City Hall','Fallingwater','Trellick Tower'], correctIndex: 2 },
+        { img: 'assets/level1/020.jpg', text: 'The architect of Hunstanton School is…', answers: ['Alison & Peter Smithson','Norman Foster','Richard Rogers','Nicholas Grimshaw'], correctIndex: 0 }
+      ],
+      2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: [],
+      13: [], 14: [], 15: [], 16: [], 17: [], 18: [], 19: [], 20: []
+    };
+
+    const QUESTIONS_PER_RUN = 20;
+    const TIME_LIMIT = 30; // segundos por pregunta
+
+    const state = { level:1, deck:[], index:0, correct:0, score:0, locked:false };
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+
+    let timerId = null;
+    let timeLeft = TIME_LIMIT;
+
+    function showView(id){
+      $$('.view').forEach(v => v.classList.remove('active'));
+      $(id).classList.add('active');
+      const backBtn = $('#toMenu');
+      if (backBtn) backBtn.style.display = (id === '#view-menu') ? 'none' : '';
+    }
+
+    function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+    function sampleWithoutReplacement(arr, n){ if(n>=arr.length) return shuffle(arr.slice()); const copy=arr.slice(); shuffle(copy); return copy.slice(0,n); }
+
+    function updateHUD(){
+      $('#hud-level').textContent = `Level ${state.level}`;
+      $('#hud-q').textContent = `Question ${state.index+1}/${state.deck.length || QUESTIONS_PER_RUN}`;
+      $('#hud-score').textContent = `Score ${state.score}`;
+      $('#hud-timer').textContent = `Time ${timeLeft}s`;
+      $('#progress-bar').style.width = ((state.index) / (state.deck.length || QUESTIONS_PER_RUN)) * 100 + '%';
+    }
+
+    function renderLevels(){
+      const wrap = $('#levels'); wrap.innerHTML = '';
+      const categorias = [
+        "floor plans","sections","elevations","churches","housing estates",
+        "university buildings","cultural centres","sports facilities","public offices","libraries",
+        "Europe","Spain","United Kingdom","Latin America","North America",
+        "Asia","Africa","Oceania","demolished icons","contemporary brutalism"
+      ];
+      for(let i=1;i<=20;i++){
+        const btn=document.createElement('button');
+        btn.className='level-btn';
+        const titulo = document.createElement('div');
+        titulo.textContent = `Level ${i}`;
+        titulo.style.fontWeight = '800';
+        titulo.style.letterSpacing = '.6px';
+        const cat = document.createElement('div');
+        cat.className = 'label-line';
+        cat.textContent = `Category: ${categorias[i-1]}`;
+        btn.appendChild(titulo);
+        btn.appendChild(cat);
+        btn.setAttribute('aria-label',`Iniciar level ${i}`);
+        btn.addEventListener('click',()=>startLevel(i));
+        wrap.appendChild(btn);
+      }
+    }
+
+    async function startLevel(level){
+      state.level = level;
+      const pool = QUESTION_BANK[level] || [];
+      if (pool.length < 4) { alert(`Level ${level} does not have enough questions yet. Add more in QUESTION_BANK.`); return; }
+      state.deck = sampleWithoutReplacement(pool, QUESTIONS_PER_RUN);
+      state.index = 0; state.correct = 0; state.score = 0;
+      showView('#view-game');
+      renderCurrentQuestion();
+      updateHUD();
+    }
+
+    function clearTimer(){
+      if (timerId) { clearInterval(timerId); timerId = null; }
+    }
+
+    function startTimer(seconds){
+      clearTimer();
+      timeLeft = seconds;
+      const bar = $('#timebar-fill');
+      bar.style.width = '100%';
+      $('#time-msg').textContent = '';
+      $('#hud-timer').textContent = `Time ${timeLeft}s`;
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        const pct = Math.max(0, (timeLeft / TIME_LIMIT) * 100);
+        bar.style.width = pct + '%';
+        $('#hud-timer').textContent = `Time ${timeLeft}s`;
+        if (timeLeft <= 0){
+          clearTimer();
+          onTimeout();
+        }
+      }, 1000);
+    }
+
+    function renderAnswers(q){
+      const answersEl = $('#answers'); answersEl.innerHTML = '';
+      q.answers.forEach((label, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer'; btn.textContent = label;
+        btn.addEventListener('click', () => onAnswer(idx));
+        btn.addEventListener('keydown', e => { if (e.key==='Enter' || e.key===' ') { e.preventDefault(); onAnswer(idx); } });
+        answersEl.appendChild(btn);
+      });
+    }
+
+    function renderCurrentQuestion(){
+      const q = state.deck[state.index];
+      state.locked = false;
+      $('#q-img').src = q.img || '';
+      $('#q-text').textContent = q.text || '';
+      $('#btn-next').disabled = true;
+      renderAnswers(q);
+      startTimer(TIME_LIMIT);
+      updateHUD();
+    }
+
+    function lockAnswersMark(idxSelected){
+      const q = state.deck[state.index];
+      const buttons = $$('#answers .answer');
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correctIndex) b.classList.add('correct');
+        if (idxSelected !== null && i === idxSelected && idxSelected !== q.correctIndex) b.classList.add('wrong');
+      });
+    }
+
+    function onAnswer(idx){
+      if (state.locked) return;
+      state.locked = true;
+      clearTimer();
+      const q = state.deck[state.index];
+      const isCorrect = idx === q.correctIndex;
+      if (isCorrect) state.correct += 1;
+      state.score += isCorrect ? 5 : 0;
+      lockAnswersMark(idx);
+      $('#btn-next').disabled = false;
+      $('#time-msg').textContent = isCorrect ? '' : 'Time used or wrong choice: the correct answer is highlighted.';
+      updateHUD();
+    }
+
+    function onTimeout(){
+      if (state.locked) return;
+      state.locked = true;
+      lockAnswersMark(null);
+      $('#btn-next').disabled = false;
+      $('#time-msg').textContent = "Time's up! The correct answer is highlighted.";
+      updateHUD();
+    }
+
+    function nextQuestion(){
+      state.index += 1;
+      if (state.index >= state.deck.length){ finishLevel(); }
+      else { renderCurrentQuestion(); }
+    }
+
+    function rankFromScore(score){
+      if (score >= 90) return 'Brutalism Super-Expert';
+      if (score >= 80) return 'Brutalism Expert';
+      if (score >= 60) return 'Brutalism Master';
+      if (score >= 50) return 'Brutalism Enthusiast';
+      return 'Brutalism Novice';
+    }
+
+    function finishLevel(){
+      clearTimer();
+      const bestKey = `mbq_best_${state.level}`;
+      const best = Number(localStorage.getItem(bestKey) || 0);
+      const totalScore = state.score;
+      if (totalScore > best) localStorage.setItem(bestKey, String(totalScore));
+
+      $('#res-level').textContent = `Level ${state.level}`;
+      $('#res-correct').textContent = state.correct;
+      $('#res-score').textContent = totalScore;
+      $('#res-best').textContent = Math.max(best, totalScore);
+
+      const rank = rankFromScore(totalScore);
+      document.querySelector('#res-rank').textContent = `Brutalism Rank: ${rank}`;
+      document.querySelector('#res-note').textContent = 'Each correct answer = 5 points (max 100).';
+
+      showView('#view-result');
+    }
+
+    // ===== Navegación =====
+    $('#toMenu').addEventListener('click', () => showView('#view-menu'));
+    $('#btn-menu').addEventListener('click', () => $('#exit-dialog').showModal());
+    $('#btn-exit').addEventListener('click', () => $('#exit-dialog').showModal());
+    $('#exit-cancel').addEventListener('click', () => $('#exit-dialog').close());
+    $('#exit-confirm').addEventListener('click', () => { $('#exit-dialog').close(); showView('#view-menu'); });
+
+    $('#btn-next').addEventListener('click', nextQuestion);
+    $('#res-retry').addEventListener('click', () => startLevel(state.level));
+    $('#res-menu').addEventListener('click', () => showView('#view-menu'));
+
+    // Init
+    renderLevels();
+    showView('#view-menu');
+  </script>
 </body>
 </html>

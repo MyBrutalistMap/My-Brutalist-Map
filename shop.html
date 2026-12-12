@@ -1,24 +1,40 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1a1a1a">
-  <title>Shop · My Brutalist Map</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=Space+Grotesk:wght@600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shop — My Brutalist Map</title>
+  <style>
+    :root { --accent:#ffd400; }
+    body { background:#1a1a1a; color:#f0f0f0; font-family:Inter,system-ui,Arial; margin:0; }
+    header { position:sticky; top:0; background:#111; border-bottom:2px solid var(--accent); padding:12px 16px; display:flex; align-items:center; gap:10px; }
+    header a.home { color:var(--accent); font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    header a.home svg { width:20px; height:20px; }
+    main { padding:24px; display:grid; place-items:start; }
+    .card { background:#222; border:2px solid var(--accent); padding:18px; border-radius:10px; max-width:900px }
+    a { color:var(--accent); font-weight:700; text-decoration:none }
+  </style>
 </head>
 <body>
-  <header class="site-header"><div class="header-wrap"><a class="brand" href="index.html"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>My Brutalist Map</span></a></div></header>
-  <main class="simple-page">
-    <article class="card simple-card">
-      <p class="eyebrow">Project editions</p>
-      <h1>Shop</h1>
-      <p>This section is reserved for future maps, prints and publications from the project.</p>
-      <a class="back-link" href="index.html">Return to the map</a>
-    </article>
+  <header>
+    <a class="home" href="index.html" aria-label="Back to map" title="Back to map">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M3 21V8l9-5 9 5v13" stroke="#ffd400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back to map
+    </a>
+    <h1 style="margin:0;font-size:18px;text-transform:uppercase;">Shop</h1>
+  </header>
+  <main>
+    <section class="card">
+      <p>In this section, you will find our most recent publications and related materials available for purchase. Each edition has been carefully produced to support our ongoing research into Brutalist architecture and to share the knowledge, imagery, and reflections that emerge from it.<p>
+      <p>Our publications aim to document, interpret, and disseminate the many forms and contexts of Brutalism around the world — from seminal works to overlooked structures and local histories. By acquiring these materials, you are directly supporting the continuation of our research, fieldwork, and documentation efforts.<p>
+      <p>We are committed to ensuring that our work remains accessible to both the academic community and the wider public interested in architectural heritage.<p>
+      <p>Thank you for your interest and support.<p>
+        
+<div style="border:1px solid #333;padding:12px;margin:8px 0;border-radius:8px"><strong>Not available yet</strong><div>Coming soon</div><div>Price: €0.00</div></div>
+<div style="border:1px solid #333;padding:12px;margin:8px 0;border-radius:8px"><strong>Not available yet</strong><div>Coming soon</div><div>Price: €0.00</div></div>
+    </section>
   </main>
 </body>
 </html>

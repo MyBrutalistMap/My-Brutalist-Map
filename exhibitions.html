@@ -1,24 +1,40 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1a1a1a">
-  <title>Exhibitions · My Brutalist Map</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&amp;family=Space+Grotesk:wght@600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Exhibitions — My Brutalist Map</title>
+  <style>
+    :root { --accent:#ffd400; }
+    body { background:#1a1a1a; color:#f0f0f0; font-family:Inter,system-ui,Arial; margin:0; }
+    header { position:sticky; top:0; background:#111; border-bottom:2px solid var(--accent); padding:12px 16px; display:flex; align-items:center; gap:10px; }
+    header a.home { color:var(--accent); font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    header a.home svg { width:20px; height:20px; }
+    main { padding:24px; display:grid; place-items:start; }
+    .card { background:#222; border:2px solid var(--accent); padding:18px; border-radius:10px; max-width:900px }
+    a { color:var(--accent); font-weight:700; text-decoration:none }
+  </style>
 </head>
 <body>
-  <header class="site-header"><div class="header-wrap"><a class="brand" href="index.html"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>My Brutalist Map</span></a></div></header>
-  <main class="simple-page">
-    <article class="card simple-card">
-      <p class="eyebrow">Programme</p>
-      <h1>Exhibitions</h1>
-      <p>This section is prepared for future exhibitions, talks and project collaborations.</p>
-      <a class="back-link" href="index.html">Return to the map</a>
-    </article>
+  <header>
+    <a class="home" href="index.html" aria-label="Back to map" title="Back to map">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M3 21V8l9-5 9 5v13" stroke="#ffd400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Back to map
+    </a>
+    <h1 style="margin:0;font-size:18px;text-transform:uppercase;">Exhibitions</h1>
+  </header>
+  <main>
+    <section class="card">
+      <p>This section will gather information about exhibitions organised or supported by our research group. These events will showcase the ongoing exploration of Brutalist architecture through photographs, drawings, models, and archival material — offering new perspectives on its history, context, and legacy.</p>
+      <p>At present, there are no exhibitions available to display. However, several projects are currently in development and will be announced here in due course.</p>
+      <p>We look forward to sharing future exhibitions that reflect the depth and diversity of Brutalist architecture, and we invite institutions, curators, and collaborators who wish to engage with our work to get in touch.</p>
+<ul>
+  <li>Exhibition coming soon — Dates — Location</li>
+  <li>Exhibition coming soon — Dates — Location</li>
+</ul>
+    </section>
   </main>
 </body>
 </html>
