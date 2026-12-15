@@ -1,32 +1,23 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-
-where py >nul 2>&1
-if %errorlevel% equ 0 (
-  set "MBM_PYTHON=py -3"
-) else (
-  set "MBM_PYTHON=python"
-)
-
-%MBM_PYTHON% -c "import openpyxl" >nul 2>&1
-if %errorlevel% neq 0 (
-  echo Installing the Excel reader...
-  %MBM_PYTHON% -m pip install -r requirements.txt
-  if %errorlevel% neq 0 goto :error
-)
-
-echo Updating the public building data...
-%MBM_PYTHON% tools\export_buildings.py --input private\Control_def.xlsx --output assets\data\buildings-data.js --site-root .
-if %errorlevel% neq 0 goto :error
-
+echo MY BRUTALIST MAP - CATALOGO COMPLETO
+echo Se incluyen todas las obras, incluso las pendientes y las marcadas NO en Map.
+echo Este paso solo genera la web local. No modifica el Excel ni publica en GitHub.
 echo.
-echo Website updated successfully.
+where py >nul 2>nul
+if errorlevel 1 (
+  python "tools\actualizar_todos.py"
+) else (
+  py -3 "tools\actualizar_todos.py"
+)
+if errorlevel 1 (
+  echo.
+  echo No publiques los cambios. Revisa el error anterior.
+  pause
+  exit /b 1
+)
+echo.
+echo Usa previsualizar_web.bat para comprobar el resultado.
 pause
 exit /b 0
-
-:error
-echo.
-echo The website could not be updated. Read the error shown above.
-pause
-exit /b 1

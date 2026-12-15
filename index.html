@@ -76,6 +76,14 @@
 
     .y-marker { width: 22px; height: 30px; }
 
+    #count{line-height:1.55;margin:5px 0}
+    .source-link{color:inherit;text-decoration:underline;font-size:12px}
+    .results .hold{display:block;color:#714208;font-size:11px;font-weight:600;margin-top:3px}
+    .results .details{background:#fff5be;font-size:13px;font-weight:400;line-height:1.48;padding:9px;margin-top:8px;display:block}
+    .results .details[hidden]{display:none}
+    .results li .name{min-width:0;overflow-wrap:anywhere}
+    .results li .meta{flex:0 0 34%;text-align:right;overflow-wrap:anywhere}
+    .results li .dot{flex:none}
     /* Results list */
     .results { list-style: none; padding: 0; margin: 10px 0 0; max-height: 260px; overflow: auto; border: 3px solid var(--border); border-radius: 10px; background: #fff; }
     .results li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 3px solid var(--border); cursor: pointer; transition: background 0.15s ease; }
@@ -282,11 +290,11 @@ body>footer{padding:3px 8px}
           <select id="type-select" aria-label="Filter by type"></select>
         </div>
 
-        <p class="count" id="count"></p>
+        <p class="count" id="count" aria-live="polite"></p>
 
         <hr style="border:none;border-top:2px solid var(--accent);margin:12px 0" />
         <p class="muted" style="font-size:13px;margin:0">
-          A map of key Brutalist works (and some related by materiality or scale). Use the search box and the dropdown menus above to explore the buildings by continent, condition and type. Click each marker for details and links.
+          A map of key Brutalist works (and some related by materiality or scale). Use the search box and the dropdown menus above to explore the buildings by continent, condition and type. Search “location pending” to find buildings awaiting coordinates.
         </p>
         <ul id="results" class="results" aria-label="Results"></ul>
       </div>
@@ -302,9 +310,13 @@ body>footer{padding:3px 8px}
   </footer>
 
   <!-- MBM Listado Def 1 -->
-  <script src="assets/data/buildings-data.js?v=65630b6537df"></script>
+  <!-- MBM Full Catalog 2 -->
+  <script src="assets/data/buildings-data.js?v=2b1719ecf64c"></script>
   <script>
     const SITES = window.MY_BRUTALIST_MAP_DATA;
+    const hasPoint = s => Array.isArray(s.coords) && s.coords.length === 2 && s.coords.every(Number.isFinite);
+    const yearLabel = s => s.year || 'Year unknown';
+    const sourceLink = s => s.sourceUrl ? '<a class="source-link" href="'+s.sourceUrl+'" target="_blank" rel="noopener noreferrer">SOS Brutalism ↗</a>' : '';
     function siteText(value) {
       return String(value ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
     }
@@ -415,7 +427,7 @@ if(a){let r=Math.min(68,R*.24);disc(a.i,a.x,a.y,r,gold);arc(a.x,a.y,r+5,gold)}
 let active=hover??cloud[N-1].i
 if(active!==shown && !infoLocked){
 shown=active
-let s=list[shown];$('#name').textContent=s.name;$('#place').textContent=s.city+' · '+s.country+' · '+s.year
+let s=list[shown];$('#name').textContent=s.name;$('#place').textContent=s.city+' · '+s.country+' · '+yearLabel(s)
 }}
 let velocity=0,shown=-1,infoLocked=false
 $('#info').onpointerenter=()=>infoLocked=true
@@ -436,7 +448,7 @@ motion();$('#motion').onclick=()=>{paused=!paused;velocity=0;motion()}
 d.onkeydown=e=>{if(!card.hidden)return
 if(e.key.startsWith('Arrow')){e.preventDefault();selected=wrap(selected+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1));hover=selected;c.focus()}
 if(e.key==='Enter'&&e.target===c)openSite(hover??shown)}
-function openSite(i){let s=list[i];selected=i;pointer=null;hover=null;title.hidden=true;card.hidden=false;card.querySelector('small').textContent=s.year+' / '+s.type;card.querySelector('strong').textContent=s.name;let p=card.querySelectorAll('p');p[0].textContent=s.city+', '+s.country;p[1].textContent=s.architects;let a=card.querySelector('a');a.style.display=s.page?'inline-block':'none';a.href=s.page||'';card.querySelector('button').focus()}
+function openSite(i){let s=list[i];selected=i;pointer=null;hover=null;title.hidden=true;card.hidden=false;card.querySelector('small').textContent=yearLabel(s)+' / '+s.type;card.querySelector('strong').textContent=s.name;let p=card.querySelectorAll('p');p[0].textContent=s.city+', '+s.country;p[1].textContent=s.architects;let a=card.querySelector('a');a.style.display=s.page?'inline-block':'none';a.href=s.page||'';$('#locate').style.display=hasPoint(s)?'inline-block':'none';if(!hasPoint(s))p[0].textContent+=' · Location pending';let ref=card.querySelector('.source-link');if(ref)ref.remove();if(s.sourceUrl)card.insertAdjacentHTML('beforeend',sourceLink(s));card.querySelector('button').focus()}
 function hide(){card.hidden=true;c.focus()}
 card.querySelector('button').onclick=hide
 let reveal,busy=false
@@ -702,17 +714,18 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
     function renderMarkers(data) {
       layerGroup.clearLayers();
       markers = data.map((site, idx) => {
+        if (!hasPoint(site)) return null;
         const marker = L.marker(site.coords, { icon: YellowIcon }).addTo(layerGroup);
         marker.bindPopup(`
           <div style="min-width:220px">
             <div style="font-weight:800;margin-bottom:2px;text-transform:uppercase">${siteText(site.name)}</div>
             <div style="font-size:13px;color:#ccc">${siteText(site.city)}, ${siteText(site.country)}</div>
-            <div style="font-size:13px">Year: <strong>${site.year}</strong></div>
+            <div style="font-size:13px">Year: <strong>${site.year || 'Unknown'}</strong></div>
             <div style="font-size:13px">Architect: ${siteText(site.architects)}</div>
             <div style="font-size:13px">Condition: <strong>${siteText(site.condition || "")}</strong></div>
             <div style="font-size:13px">Type: <strong>${siteText(site.type || "")}</strong></div>
             ${site.link ? `<a class="more" href="${site.link}" target="_blank" rel="noopener noreferrer">More info</a>` : ""}
-            <div style="margin-top:6px;font-size:12px;color:#aaa">${siteText(site.continent)}</div>
+            <div style="margin-top:6px;font-size:12px;color:#aaa">${siteText(site.continent)} ${sourceLink(site)}</div>
           </div>
         `);
         marker.on('mouseover', () => { setMarkerHighlight(marker, true); highlightListItem(idx, true); });
@@ -720,16 +733,17 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
         return marker;
       });
 
-      updateCount(data.length);
+      const placed = markers.filter(Boolean);
+      updateCount(data.length, placed.length);
 
-      if (data.length) {
-        const group = L.featureGroup(markers);
+      if (placed.length) {
+        const group = L.featureGroup(placed);
         map.fitBounds(group.getBounds().pad(0.2));
       }
     }
 
-    function updateCount(n) {
-      document.getElementById('count').textContent = `${n} visible site${n === 1 ? '' : 's'}`;
+    function updateCount(n,m) {
+      document.getElementById('count').textContent = n.toLocaleString('en-GB') + (n===1?' building':' buildings')+' · '+m.toLocaleString('en-GB')+' mapped'+(n>m?' · '+(n-m)+' pending':'');
     }
 
     function getFiltered() {
@@ -765,7 +779,8 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
           normalize(site.name).includes(q) ||
           normalize(site.city).includes(q) ||
           normalize(site.country).includes(q) ||
-          String(site.year || "").includes(q) ||
+          String(yearLabel(site)).toLowerCase().includes(q) ||
+          (!hasPoint(site) && "location pending".includes(q)) ||
           normalize(site.architects || "").includes(q);
 
         return inContinent && inCountry && inCondition && inType && matchesText;
@@ -787,9 +802,9 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
       const list = document.getElementById('results');
       if (!list) return;
       list.innerHTML = data.map((site, idx) => `
-        <li data-idx="${idx}" title="Center on map" role="button" tabindex="0">
+        <li data-idx="${idx}" title="${hasPoint(site)?'Center on map':'Show building details'}"  role="button" tabindex="0">
           <span class="dot" aria-hidden="true"></span>
-          <span class="name">${siteText(site.name)}</span>
+          <span class="name">${siteText(site.name)}${hasPoint(site) ? '' : `<span class="hold">Location pending</span><span class="details" hidden>${yearLabel(site)}<br>${siteText(site.architects)}<br>${siteText(site.condition)}<br>${sourceLink(site)}</span>`}</span>
           <span class="meta">${siteText(site.city)} · ${siteText(site.country)}${site.type ? ' · ' + siteText(site.type) : ''}</span>
         </li>
       `).join('');
@@ -799,12 +814,18 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
         const activate = () => {
           const site = data[idx];
           if (!site) return;
+          if (!hasPoint(site)) {
+            const detail=li.querySelector('.details');
+            detail.hidden=!detail.hidden;
+            li.setAttribute('aria-expanded',String(!detail.hidden));
+            return;
+          }
           map.setView(site.coords, 13);
           if (markers[idx]) {
             markers[idx].openPopup();
           }
         };
-        li.addEventListener('click', activate);
+        li.addEventListener('click', e=>{if(!e.target.closest('a'))activate()});
         li.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -820,7 +841,7 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
     const initialData = getFiltered();
     renderMarkers(initialData);
     renderResults(initialData);
-return function(s){map.invalidateSize();if(s){selectedContinent=selectedCountry=selectedCondition=selectedType='All';continentSelect.value=conditionSelect.value=typeSelect.value='All';searchBox.value='';updateCountryOptions();refresh();map.setView(s.coords,15);markers[SITES.indexOf(s)].openPopup();document.getElementById('map').scrollIntoView({block:'center'})}}
+return function(s){map.invalidateSize();if(s && hasPoint(s)){selectedContinent=selectedCountry=selectedCondition=selectedType='All';continentSelect.value=conditionSelect.value=typeSelect.value='All';searchBox.value='';updateCountryOptions();refresh();map.setView(s.coords,15);markers[SITES.indexOf(s)].openPopup();document.getElementById('map').scrollIntoView({block:'center'})}}
 }
 
 </script>
