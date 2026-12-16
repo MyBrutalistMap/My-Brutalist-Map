@@ -12,6 +12,7 @@
   <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
+      --gutter: 12px;
       --bg: #1a1a1a; /* dark grey background */
       --card: #2a2a2a;
       --text: #f0f0f0;
@@ -24,6 +25,10 @@
 
     body {
       margin: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
       font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
       color: var(--text);
       background: var(--bg); /* solid dark gray as requested */
@@ -33,11 +38,25 @@
     header .wrap { max-width: 1100px; margin: 0 auto; padding: 14px 18px; display: flex; gap: 12px; align-items: center; }
     h1 { margin: 0; font-size: 22px; letter-spacing: .5px; text-transform: uppercase; font-family: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui; }
 
-    main { max-width: 1100px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr; gap: 20px; }
-    @media (min-width: 900px) { main { grid-template-columns: 340px 1fr; align-items: stretch; } }
+    /* Align navigation with the full-width map. */
+    header, footer { flex: none; }
+    body.ready:not(:has(#atlas[open])) header .wrap { max-width: none; padding-inline: var(--gutter); }
 
-    .card { background: var(--card); border: 2px solid var(--accent); border-radius: 10px; box-shadow: 5px 5px 0 #000; }
-    .card .content { padding: 16px; }
+    main {
+      display: grid;
+      gap: var(--gutter);
+      margin: var(--gutter) var(--gutter) 0;
+      flex: 1 0 auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: clamp(260px, min(85vw, 46vh), 650px) auto;
+      grid-template-rows: clamp(260px, min(85vw, 46dvh), 650px) auto;
+    }
+    .card { min-width: 0; min-height: 0; background: var(--card); border: 2px solid var(--accent); border-radius: 10px; box-shadow: 5px 5px 0 #000; }
+    .card .content { padding: 14px; display: flex; flex-direction: column; height: 100%; }
+    .map-card { order: -1; overflow: hidden; }
+    .sidebar .content > :not(.results) { flex: none; }
+    .filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .map-help { border-top: 2px solid var(--accent); margin: 6px 0 0; padding-top: 10px; font-size: 13px; line-height: 1.28; }
     .muted { color: var(--muted); }
     .row { display: flex; gap: 8px; align-items: center; }
 
@@ -46,7 +65,7 @@
     input[type="text"]:focus { box-shadow: 3px 3px 0 var(--accent); }
 
     /* New select styling for compact dropdowns */
-    .filters-group { margin-bottom: 10px; }
+    .filters-group { min-width: 0; }
     .filters-group label { display:block; font-size:12px; margin-bottom:4px; }
     select {
       width: 100%;
@@ -61,22 +80,25 @@
     }
     select:focus { box-shadow: 3px 3px 0 var(--accent); }
 
-    #map {
-      height: 100%;
-      border-radius: 10px;
-      border: 2px solid var(--accent);
-      overflow: hidden;
+    #map { width: 100%; height: 100%; border-radius: 8px; overflow: hidden; }
+    @media (max-width: 430px) {
+      #map .leaflet-popup-content {
+        max-width: calc(100vw - 90px);
+        max-height: clamp(160px, min(85vw, 46dvh) - 96px, 260px);
+        overflow-wrap: anywhere;
+        overflow-y: auto;
+      }
     }
 
     .leaflet-tile { filter: grayscale(100%) contrast(110%) brightness(96%); }
 
-    footer { max-width: 1100px; margin: 0 auto; padding: 0 16px 24px; font-size: 12px; color: var(--muted); text-align: center; }
+    footer { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 16px 24px; font-size: 12px; color: var(--muted); text-align: center; }
     a.more { text-decoration: underline; color: var(--accent); font-weight: 700; }
     .count { font-size: 14px; color: var(--accent); font-weight: 700; }
 
     .y-marker { width: 22px; height: 30px; }
 
-    #count{line-height:1.55;margin:5px 0}
+    #count { font-size: 13px; line-height: 1.45; margin: 12px 0 4px; }
     .source-link{color:inherit;text-decoration:underline;font-size:12px}
     .results .hold{display:block;color:#714208;font-size:11px;font-weight:600;margin-top:3px}
     .results .details{background:#fff5be;font-size:13px;font-weight:400;line-height:1.48;padding:9px;margin-top:8px;display:block}
@@ -96,9 +118,9 @@
     .results li:hover { background: #fff6c2; }
     .results li.is-highlight { background: #fff0a6; }
 
-    /* Marker highlight (via toggled class) */
-    .leaflet-marker-icon.y-marker { transition: transform .15s ease, filter .15s ease; }
-    .leaflet-marker-icon.y-marker.is-highlight { transform: scale(1.4); filter: drop-shadow(0 0 4px var(--accent)); z-index: 500; }
+    /* Leaflet positions the wrapper. Scale only the drawing around the pin tip. */
+    .y-marker svg { transform-origin: 11px 28px; transform: scale(var(--pin-scale, 1)); }
+    .y-marker.is-highlight svg { transform: scale(1.3); filter: drop-shadow(0 0 4px var(--accent)); }
 
     a.quiz-link svg { transition: transform .2s ease; }
     a.quiz-link:hover svg { transform: scale(1.25); }
@@ -137,28 +159,42 @@
     .menu-panel a { display:block; padding:10px 12px; color:#fff; text-decoration:none; font-weight:700; border-radius:6px; }
     .menu-panel a:hover, .menu-panel a:focus { background:#222; }
 
-    /* Sidebar card to visually match map height on desktop */
-    @media (min-width: 900px){
-      .card.sidebar {
-        height: 82vh;       /* same as map */
-        display: flex;
+    /* Keep filters available and leave room for the list on shorter screens. */
+    @media (max-height: 850px), (max-width: 759px), (max-width: 1099px) and (orientation: portrait) {
+      :root { --gutter: 10px; }
+      .card .content { padding: 12px; }
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .filters select { padding-inline: 5px; }
+      #count { margin: 8px 0 2px; }
+      .map-help { font-size: 12px; padding-top: 7px; }
+      .map-help span { display: none; }
+    }
+    @media (max-width: 759px), (max-width: 1099px) and (orientation: portrait) {
+      /* A stacked map stays visible above the search and results on phones. */
+      .card.sidebar .results { flex: 1 0 175px; min-height: 175px; max-height: clamp(200px, 34vh, 360px); }
+      .sidebar input[type="text"] { font-size: 16px; }
+      .sidebar input[type="text"]::placeholder { font-size: 13px; }
+    }
+    @media (min-width: 1100px), (min-width: 760px) and (orientation: landscape) {
+      body { height: 100vh; height: 100dvh; }
+      main {
+        flex: 1 1 0;
+        min-height: 0;
+        grid-template-columns: clamp(304px, 24vw, 340px) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
       }
-      .card.map-card {
-        height: 82vh;
-        display: flex;
-      }
-      .card.map-card #map {
-        flex: 1 1 auto;
-      }
-      .card.sidebar .content {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-      }
-      .card.sidebar .results {
-        flex: 1 1 auto;
-        max-height: none;   /* let it grow and scroll to bottom of card */
-      }
+      .map-card { order: 0; }
+      .sidebar .content { overflow-y: auto; }
+      .card.sidebar .results { flex: 1 0 110px; max-height: none; min-height: 0; }
+    }
+    @media (max-height: 550px) {
+      :root { --gutter: 7px; }
+      .card .content { padding: 8px; }
+      .map-help { display: none; }
+      .filters { gap: 5px 8px; }
+      .filters select, .sidebar input[type="text"] { padding-block: 6px; }
+      .card.sidebar .results { margin-top: 4px; }
+      .results li { padding: 7px 8px; }
     }
 
   </style>
@@ -171,49 +207,157 @@ body.ready>header,body.ready>main,body.ready>footer{visibility:visible}
 .identity{display:flex;align-items:center;gap:12px;color:var(--text)}
 #boot{position:fixed;inset:0;z-index:99999;background:var(--bg);color:#bbb;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;font:14px Inter,Arial}
 #progress{width:230px;height:4px;accent-color:#ffd400}
-#atlas #brandBar{max-width:1100px;margin:auto;padding:14px 18px}
-#atlas small,#atlas article,#atlas .rail{font-family:Inter,Arial,sans-serif;letter-spacing:normal}
-#atlas small{font-weight:600;text-transform:none;font-size:13px}
-#atlas article strong,#atlas #name{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
-#atlas #info{position:absolute;bottom:73px;left:50%;transform:translateX(-50%);width:min(94%,880px);padding:0;background:transparent;color:white;line-height:1.12}
-#atlas #name{font-size:clamp(20px,2.2vw,34px);font-weight:700;letter-spacing:-.035em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#atlas #info small{display:block;margin-top:7px}
-#atlas .rail.bottom{padding:12px 4vw;pointer-events:none}
-#atlas .rail.bottom>*{pointer-events:auto}
-#atlas #info:hover #name{color:#ffd400}
-#atlas #field:focus{outline:none}
-@media(max-width:650px){.identity h1,header h1{font-size:clamp(13px,4vw,19px)}.identity{gap:6px}#atlas #brandBar{padding:14px 10px}#atlas #toMap{padding:11px;font-size:12px}#atlas #info{bottom:68px}}
-@media(max-height:500px){#atlas #info{bottom:8px;width:50%}#atlas #name{font-size:16px}#atlas #brandBar{padding:6px 12px}}
-</style><style>
-body:has(#atlas[open])>header,body:has(#atlas[open])>footer{visibility:visible}
-body:has(#atlas[open])>main{visibility:hidden}
-body:has(#atlas[open])>footer{position:fixed;inset:auto 0 0;z-index:9200}
-body>footer{padding:10px 12px 14px;line-height:16px;background:var(--bg)}
-header .wrap{position:relative}
-.switchView{position:absolute;left:50%;transform:translateX(-50%)}
-.switchView #toMap,.switchView #discover{background:var(--accent);border:0;border-radius:22px;padding:10px 18px;font:700 13px Inter,Arial,sans-serif;color:#111;cursor:pointer;white-space:nowrap;min-width:135px}
-.switchView button:hover{filter:brightness(1.12)}
-#toMap,body:has(#atlas[open]) #discover{display:none}
-body:has(#atlas[open]) #toMap{display:block}
-body #atlas{z-index:9100;margin:0}
-body #atlas .bottom{bottom:var(--foot,40px);padding:6px 4vw;background:none}
-body #atlas #info{bottom:calc(var(--foot,40px) + 60px)}
-@media(max-width:750px){
-header .wrap{padding:10px 12px;gap:6px;flex-wrap:wrap}
-header .wrap h1{font-size:clamp(13px,4vw,19px)}
-header .top-actions{gap:8px}
-.switchView{position:static;transform:none;order:4;flex-basis:100%;display:flex;justify-content:center}
-.switchView #toMap,.switchView #discover{padding:8px 14px}
+
+/* Panoramic catalogue. The map keeps its own layout and controls. */
+body:has(#atlas[open]) { overflow:hidden }
+body:has(#atlas[open]) > header,
+body:has(#atlas[open]) > footer { visibility:visible }
+body:has(#atlas[open]) > main { visibility:hidden }
+body:has(#atlas[open]) > footer { position:fixed; inset:auto 0 0; z-index:9200 }
+body:has(#atlas[open]) header .wrap { max-width:none; padding-inline:clamp(12px,4vw,112px) }
+body > footer { padding:10px 12px 14px; line-height:16px; background:var(--bg) }
+header .wrap { position:relative }
+.switchView { position:absolute; left:50%; transform:translateX(-50%) }
+.switchView #toMap,.switchView #discover {
+  background:var(--accent); border:0; border-radius:22px; padding:10px 18px;
+  font:700 13px Inter,Arial,sans-serif; color:#111; cursor:pointer; white-space:nowrap; min-width:135px
 }
-@media(max-height:500px){
-body #atlas #info{bottom:calc(var(--foot,40px) + 10px);width:45%}
-header .wrap{padding:4px 10px}
-body>footer{padding:3px 8px}
+.switchView button:hover { filter:brightness(1.12) }
+#toMap,body:has(#atlas[open]) #discover { display:none }
+body:has(#atlas[open]) #toMap { display:block }
+#atlas {
+  --tray:clamp(126px,14vh,154px);
+  position:fixed; inset:var(--top,60px) 0 auto; z-index:9100;
+  width:100%; height:calc(100% - var(--top,60px) - var(--foot,40px));
+  max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:hidden;
+  color:var(--text); background:var(--bg); font:14px/1.35 Inter,Arial,sans-serif;
+  user-select:none; -webkit-user-select:none
 }
-</style></head>
+#atlas[open] { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) var(--tray) }
+#field {
+  display:block; min-width:0; min-height:0; width:100%; height:100%; touch-action:none;
+  cursor:grab; -webkit-tap-highlight-color:transparent
+}
+#field:active { cursor:grabbing }
+#field:focus-visible { outline:1px solid #ffd40080; outline-offset:-4px }
+#atlas button,#atlas a { color:inherit; font:inherit; cursor:pointer; touch-action:manipulation }
+#atlas button { background:none; padding:0; border:0 }
+#atlas button:focus-visible,#atlas a:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+#atlas .atlas-tray {
+  display:grid; grid-template-areas:"surprise caption motion" ". hint .";
+  grid-template-columns:minmax(128px,1fr) min(62%,980px) minmax(128px,1fr);
+  grid-template-rows:minmax(0,1fr) 24px; align-items:center;
+  padding:0 clamp(12px,4vw,112px) 4px; gap:0 12px
+}
+#atlas .ghost,#atlas .step {
+  display:inline-flex; align-items:center; justify-content:center;
+  background:#161616; border:1px solid #515151; color:#f6f6f6; border-radius:26px;
+  padding:0 16px; height:41px; font-size:13px; font-weight:600; white-space:nowrap
+}
+#atlas .ghost:hover,#atlas .step:hover { color:var(--accent); border-color:var(--accent) }
+#atlas #randomSite { grid-area:surprise; justify-self:start }
+#atlas #motion { grid-area:motion; justify-self:end; min-width:90px }
+#atlas #motion[aria-pressed=true] { color:#141414; background:var(--accent); border-color:var(--accent) }
+#atlas .focus-line {
+  grid-area:caption; display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center; gap:clamp(8px,1.3vw,24px); min-width:0
+}
+#atlas .step { padding:0; width:40px; height:40px; border-radius:50%; background:transparent; color:#d5d5d5 }
+#atlas .step svg { width:20px; height:20px; stroke:currentColor; stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round }
+#atlas #info { min-width:0; line-height:1.1; color:#fff; text-align:center }
+#atlas #info:hover #name { color:var(--accent) }
+#atlas #name,#atlas #place {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  overflow-wrap:anywhere; overflow:hidden; text-wrap:balance
+}
+#atlas #name { font:700 clamp(21px,2.2vw,34px)/1.07 "Space Grotesk",Inter,system-ui,sans-serif; letter-spacing:-.035em }
+#atlas #place { margin-top:7px; color:var(--accent); font-size:14px; line-height:1.24; -webkit-line-clamp:1 }
+#atlas .hint { grid-area:hint; justify-self:center; font-size:12px; color:#bfbfbf; text-align:center }
+#atlas .hint span { color:#777; margin:0 12px }
+#siteCard {
+  margin:auto; padding:0; width:min(440px,92vw); max-width:none; max-height:88vh; max-height:88dvh;
+  overflow:auto; background:#1b1b1b; border:1px solid #555; border-radius:12px;
+  color:var(--text); font:15px/1.45 Inter,Arial,sans-serif; user-select:text; -webkit-user-select:text
+}
+#siteCard::backdrop { background:#000b }
+#siteCard article { padding:clamp(18px,4vw,28px); overflow-wrap:anywhere }
+#siteCard .card-top { display:flex; align-items:center; justify-content:space-between; gap:12px }
+#siteCard small { color:var(--accent); font-weight:600; font-size:13px }
+#siteCard .ghost { width:38px; height:38px; font-size:22px; flex:none; padding:0 }
+#siteCard strong { display:block; margin:16px 0; font:700 clamp(24px,3vw,32px)/1.08 "Space Grotesk",Inter,system-ui,sans-serif; letter-spacing:-.03em }
+#siteCard p { margin:4px 0; color:#ddd }
+#siteCard #site-photo { width:100%; max-height:30vh; object-fit:cover; margin:10px 0 6px; border-radius:6px }
+#siteCard .card-actions { margin-top:20px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px }
+#siteCard .card-actions:empty { display:none }
+#siteCard #locate { background:var(--accent); border-radius:22px; padding:12px 16px; color:#171717; font-size:13px; font-weight:800 }
+#siteCard #locate:hover { background:#fff }
+#siteCard .card-actions a { font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px }
+#siteCard .card-actions a:hover { color:var(--accent) }
+#siteCard [hidden] { display:none!important }
+@media (max-width:875px) {
+  body:has(#atlas[open]) header .wrap { padding-inline:12px }
+  body:has(#atlas[open]) header h1 { font-size:19px }
+  #atlas .atlas-tray { grid-template-columns:125px minmax(0,1fr) 125px; padding-inline:14px }
+}
+@media (max-width:750px) {
+  header .wrap { padding:10px 12px; gap:6px; flex-wrap:wrap }
+  header .wrap h1,body:has(#atlas[open]) header h1 { font-size:clamp(13px,4vw,19px) }
+  header .top-actions { gap:8px }
+  .switchView { position:static; transform:none; order:4; flex-basis:100%; display:flex; justify-content:center }
+  .switchView #toMap,.switchView #discover { padding:8px 14px }
+  #atlas { --tray:150px }
+  #atlas .atlas-tray {
+    grid-template-areas:"caption caption" "surprise motion";
+    grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr) 48px;
+    padding:0 4vw 4px; gap:0
+  }
+  #atlas .step { width:44px; height:44px }
+  #atlas .ghost { height:44px; padding:0 13px }
+  #atlas .hint { display:none }
+  #atlas #name { font-size:clamp(18px,4.2vw,23px) }
+  #atlas #place { font-size:12px; -webkit-line-clamp:2 }
+}
+@media (max-height:650px) {
+  #atlas { --tray:100px }
+  #atlas .atlas-tray { grid-template-rows:minmax(0,1fr); grid-template-areas:"surprise caption motion" }
+  #atlas .hint { display:none }
+  #atlas #name { font-size:clamp(18px,2vw,26px) }
+}
+@media (max-height:650px) and (max-width:750px) {
+  #atlas { --tray:134px }
+  #atlas .atlas-tray { grid-template-areas:"caption caption" "surprise motion"; grid-template-rows:minmax(0,1fr) 46px }
+  #atlas #name { font-size:18px }
+  #atlas #place { margin-top:4px }
+}
+@media (max-height:500px) {
+  header .wrap { padding:4px 10px }
+  body > footer { padding:3px 8px }
+  #atlas { --tray:76px }
+  #atlas .atlas-tray {
+    grid-template-areas:"surprise caption motion"; grid-template-columns:100px minmax(0,1fr) 100px;
+    grid-template-rows:1fr; padding:0 12px; gap:0 4px
+  }
+  #atlas .ghost { padding:0 9px; font-size:11px; height:38px }
+  #atlas #motion { min-width:72px }
+  #atlas #name { font-size:17px }
+  #atlas #place { margin-top:4px; -webkit-line-clamp:1; font-size:12px }
+  #atlas .step { height:36px; width:36px }
+}
+@media (max-height:500px) and (min-width:560px) and (max-width:750px) {
+  body:has(#atlas[open]) .switchView { position:absolute; left:50%; transform:translateX(-50%); flex-basis:auto }
+  body:has(#atlas[open]) .switchView #toMap { min-width:0; padding:7px 10px; font-size:12px }
+  body:has(#atlas[open]) header .wrap { min-height:40px }
+  body:has(#atlas[open]) header h1 { font-size:15px }
+}
+@media (max-height:500px) and (max-width:559px) {
+  #atlas { --tray:110px }
+  #atlas .atlas-tray { grid-template-areas:"caption caption" "surprise motion"; grid-template-columns:1fr 1fr; grid-template-rows:1fr 40px }
+}
+  </style>
+</head>
 <body>
 <div id="boot" role="status"><div class="identity"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13" stroke="#ffd400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <h1>My Brutalist Map</h1></div><progress id="progress" value="0" max="1"></progress><span>Loading sphere…</span></div>
+      <h1>My Brutalist Map</h1></div><progress id="progress" value="0" max="1"></progress><span>Loading gallery…</span></div>
   <header>
     <div class="wrap">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13" stroke="#ffd400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -268,39 +412,34 @@ body>footer{padding:3px 8px}
           <input id="search" type="text" placeholder="Search by name, city, country or year…" aria-label="Search" />
         </div>
 
-        <!-- Compact dropdown filters -->
-        <div class="filters-group">
-          <label class="muted" for="continent-select">Continent</label>
-          <select id="continent-select" aria-label="Filter by continent"></select>
-        </div>
-
-        
-
-        <div class="filters-group">
-          <label class="muted" for="country-select">Country</label>
-          <select id="country-select" aria-label="Filter by country"></select>
-        </div>
-<div class="filters-group">
-          <label class="muted" for="condition-select">Condition</label>
-          <select id="condition-select" aria-label="Filter by condition"></select>
-        </div>
-
-        <div class="filters-group">
-          <label class="muted" for="type-select">Type</label>
-          <select id="type-select" aria-label="Filter by type"></select>
+        <div class="filters">
+          <div class="filters-group">
+            <label class="muted" for="continent-select">Continent</label>
+            <select id="continent-select" aria-label="Filter by continent"></select>
+          </div>
+          <div class="filters-group">
+            <label class="muted" for="country-select">Country</label>
+            <select id="country-select" aria-label="Filter by country"></select>
+          </div>
+          <div class="filters-group">
+            <label class="muted" for="condition-select">Condition</label>
+            <select id="condition-select" aria-label="Filter by condition"></select>
+          </div>
+          <div class="filters-group">
+            <label class="muted" for="type-select">Type</label>
+            <select id="type-select" aria-label="Filter by type"></select>
+          </div>
         </div>
 
         <p class="count" id="count" aria-live="polite"></p>
-
-        <hr style="border:none;border-top:2px solid var(--accent);margin:12px 0" />
-        <p class="muted" style="font-size:13px;margin:0">
-          A map of key Brutalist works (and some related by materiality or scale). Use the search box and the dropdown menus above to explore the buildings by continent, condition and type. Search “location pending” to find buildings awaiting coordinates.
+        <p class="muted map-help">
+          <span>A map of key Brutalist works (and some related by materiality or scale). Use the search box and the dropdown menus above to explore the buildings by continent, country, condition and type. </span>Search “location pending” to find buildings awaiting coordinates.
         </p>
         <ul id="results" class="results" aria-label="Results"></ul>
       </div>
     </section>
 
-    <section class="card map-card" style="padding:8px">
+    <section class="card map-card">
       <div id="map" role="region" aria-label="Interactive map"></div>
     </section>
   </main>
@@ -324,163 +463,600 @@ body>footer{padding:3px 8px}
       document.querySelector('#boot span').textContent = 'The building list could not be loaded. Please reload.';
       throw new Error('Empty catalogue');
     }
-  </script><style>
-#atlas{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:none;background:var(--bg);color:white;font:12px Arial;overflow:hidden;user-select:none}
-body:has(#atlas[open]){overflow:hidden}
-#field{width:100%;height:100%;touch-action:none;cursor:grab}
-#atlas .rail{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:24px 4vw;pointer-events:none;background:linear-gradient(var(--bg) 30%,transparent)}
-#atlas .rail>*{pointer-events:auto}
-#atlas button,#atlas a,#discover{cursor:pointer;background:#ffd400;border:0;border-radius:30px;color:#101010;font:bold 13px Arial;padding:14px 21px;text-decoration:none}
-#atlas button:hover,#atlas a:hover{background:white}
-#atlas .brand{font:bold clamp(17px,2vw,32px)/.93 Arial;letter-spacing:-.055em}
-#atlas small{font:11px monospace;letter-spacing:1.6px;color:#ffd400;text-transform:uppercase}
-#atlas .bottom{bottom:0;background:linear-gradient(transparent,var(--bg) 70%);color:#ccc}
-#atlas .ghost,#discover{background:#151515;color:white;border:1px solid #555;padding:11px 15px}
-#atlas .caption{position:absolute;top:calc(50% + min(13vh,23vw));left:50%;transform:translateX(-50%);width:min(440px,85vw);text-align:center;cursor:pointer;text-shadow:0 2px 6px black;background:radial-gradient(ellipse,var(--bg) 25%,transparent 72%);padding:10px;color:white;border-radius:0}
-#atlas strong{display:block;font:bold clamp(21px,2.4vw,36px)/1 Arial;letter-spacing:-.045em;margin-top:7px}
-#atlas article{position:absolute;inset:0;margin:auto;background:#18191a;border:1px solid #555;padding:30px;width:min(420px,92vw);height:fit-content;max-height:90%;overflow:auto;box-shadow:0 0 0 100vmax #000b;font:16px/1.5 Arial}
-#atlas article strong{margin:24px 0}
-#atlas article a{display:inline-block;margin-top:10px}
-@media(max-width:650px){#atlas .rail{padding:18px 4vw}#atlas .counted,#atlas .hint{display:none}#atlas small{font-size:10px}#atlas button{padding:12px 15px}#discover{font-size:11px;padding:7px}}
-#atlas .caption{width:max-content;max-width:min(310px,90vw);border-radius:4px;background:#ffd400;color:black;font:bold 13px Arial;text-shadow:none;pointer-events:none}
-#atlas article:not([hidden]){z-index:5}
-#atlas:has(article:not([hidden])) .rail{visibility:hidden}
-@media(max-width:1000px){#atlas .hint{display:none}}
-@media(max-height:400px){#atlas .rail{padding:5px 3vw}#atlas button{padding:8px 11px}}
-#atlas .bottom button[aria-pressed=true]{color:black;background:#ffd400}
-@media(max-width:1100px){#atlas .hint{display:none}}
-@media(max-width:550px){#atlas .bottom button{font:11px Arial;padding:10px 8px}}
-</style>
-<style>#atlas small,#atlas article,#atlas .rail{font-family:Inter,Arial,sans-serif;letter-spacing:normal;text-transform:none}#atlas #info small{font-size:14px}#atlas #info{font-family:Inter,Arial,sans-serif}</style>
-<dialog id="atlas" aria-label="Explore My Brutalist Map">
-<canvas id="field" tabindex="0" aria-label="Buildings. Use arrow keys to browse and Enter to select."></canvas>
-<div class="caption" hidden></div>
-<button id="info"><span id="name"></span><small id="place"></small></button>
-<div class="rail bottom"><button class="ghost" id="randomSite">Surprise me ↗</button><span class="hint">Drag to rotate　 /　 Select a building to explore</span><button class="ghost" id="motion">Ⅱ Pause</button></div>
-<article hidden><button class="ghost" style="float:right" aria-label="Close">×</button><small></small><strong></strong><p></p><p></p><button id="locate">View on map ↗</button> <a target="_blank" rel="noopener">Full page ↗</a></article>
-</dialog>
-<script>
-(()=>{
-const $=q=>document.querySelector(q),d=$('#atlas'),c=$('#field'),g=c.getContext('2d'),card=d.querySelector('article'),title=d.querySelector('.caption')
-const list=SITES.slice().sort((a,b)=>a.name.localeCompare(b.name))
-for(const name of ['Boston City Hall','Torres Blancas','Espai Verd']){
-let i=list.findIndex(s=>s.name===name);if(i>=0)list.unshift(...list.splice(i,1))}
-const cache=new Map()
-// Optional SITES fields: photo (relative URL), page (verified full entry URL).
-const patterns = new Map()
-function art(i){
-if (list.length > 500 && !list[i].photo && patterns.has(i%60)) return patterns.get(i%60)
-if(cache.has(i))return cache.get(i)
-let a=document.createElement('canvas');a.width=a.height=200
-let b=a.getContext('2d'),seed=i+35,rand=()=>((seed=seed*16807%2147483647)/2147483647)
-b.fillStyle=['#b5c7cc','#dbbc89','#aaaeb5','#aebfb5','#d7cabe'][i%5];b.fillRect(0,0,480,480)
-function face(x,y,w,h,m,col,windows){
-b.setTransform(200/480,m*200/480,0,200/480,x*200/480,y*200/480);b.fillStyle=col;b.fillRect(0,0,w,h)
-for(let j=0;j<w;j+=4){b.fillStyle='rgba(0,0,0,'+rand()*.16+')';b.fillRect(j,0,3,h)}
-if(windows){b.fillStyle='#191919';b.fillRect(0,h*.53,w,h*.4);for(let j=0;j<w;j+=windows){b.fillStyle=col;b.fillRect(j,h*.5,windows*.19,h*.5)}}
-}
-for(let k=0;k<3;k++){
-let x=70+k*182+rand()*65,y=20+rand()*210,h=44+rand()*70,m=.18+rand()*.34
-for(let j=0;y<590;j++,y+=h-1){
-let w=135+rand()*80,o=i%3===0?j*14:i%3===1?0:rand()*55
-face(x+o-w,y+m*w,w+1,h,-m,'#c8c4ba',i%2?24:48)
-face(x+o,y,164,h,m,'#555552',32)
-}}
-let im=b.getImageData(0,0,200,200);for(let j=0;j<im.data.length;j+=4){let n=rand()*35-17;for(let t=0;t<3;t++)im.data[j+t]+=n}b.putImageData(im,0,0)
-if(list.length>500 && !list[i].photo)patterns.set(i%60,a)
-cache.set(i,a)
-if(list[i].photo){let img=new Image;img.onload=()=>{
-if(cache.get(i)!==a)return
-let z=Math.min(img.naturalWidth,img.naturalHeight)
-a.width=a.height=320;b.setTransform(1,0,0,1,0,0)
-b.drawImage(img,(img.naturalWidth-z)/2,(img.naturalHeight-z)/2,z,z,0,0,320,320)
-};img.src=list[i].photo}
-return a}
-let W,H,selected=0,hits=[],pointer=null,hover=null,spin=0,tilt=.2,last=0,drag=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
-const N=list.length,T=2*Math.PI,wrap=i=>(i%N+N)%N,cyan='#67efff',gold='#ffd400',fingers=new Map()
-let topEdge=60,foot=40
-function resize(){W=innerWidth;H=innerHeight;topEdge=$('header').offsetHeight||60;foot=$('footer').offsetHeight||40;d.style.setProperty('--foot',foot+'px');let p=Math.min(devicePixelRatio,2);c.width=W*p;c.height=H*p;g.setTransform(p,0,0,p,0,0)}
-function arc(x,y,r,color,start=0,end=T,w=1){g.beginPath();g.arc(x,y,r,start,end);g.strokeStyle=color;g.lineWidth=w;g.stroke()}
-function disc(i,x,y,r,col,alpha=1){
-g.save();g.globalAlpha=alpha;g.beginPath();g.arc(x,y,r,0,T);g.clip();g.drawImage(art(i),x-r,y-r,2*r,2*r);g.restore()
-arc(x,y,r+1,col);hits.push({i,x,y,r})}
-function hit(e){return hits.slice().reverse().find(a=>a.box?Math.abs(e.clientX-a.x)<a.r&&Math.abs(e.clientY-a.y)<a.h:Math.hypot(e.clientX-a.x,e.clientY-a.y)<a.r+1)?.i}
-function frame(now){
-if(!d.open)return
-requestAnimationFrame(frame)
-let dt=Math.min(.05,(now-last)/1000);last=now
-if(!card.hidden)return
-if(!drag&&!paused&&hover==null){spin+=dt*(.17+velocity);velocity*=Math.exp(-dt*3)}
-let bottom=H-foot-(H<=500?68:128)
-let x=W/2,y=(topEdge+bottom)/2,R=Math.max(12,Math.min(W*.45,(bottom-topEdge)*.45))
-g.fillStyle='#1a1a1a';g.fillRect(0,0,W,H)
-hits=[]
-let cloud=[]
-for(let i=0;i<N;i++){
-let v=1-2*(i+.5)/N,t=i*2.39996323+spin,u=Math.sqrt(1-v*v)
-let a=u*Math.cos(t),b=u*Math.sin(t),z=b*Math.cos(tilt)-v*Math.sin(tilt)
-cloud.push({i,x:x+R*a,y:y+R*(v*Math.cos(tilt)+b*Math.sin(tilt)),z})}
-cloud.sort((a,b)=>a.z-b.z)
-for(let p of cloud){let k=(p.z+1)/2;disc(p.i,p.x,p.y,R*(.012+.052*k*k),p.i===hover?gold:'#fff5',.15+.85*k*k)}
-let a=hits.find(q=>q.i===hover)
-if(a){let r=Math.min(68,R*.24);disc(a.i,a.x,a.y,r,gold);arc(a.x,a.y,r+5,gold)}
-let active=hover??cloud[N-1].i
-if(active!==shown && !infoLocked){
-shown=active
-let s=list[shown];$('#name').textContent=s.name;$('#place').textContent=s.city+' · '+s.country+' · '+yearLabel(s)
-}}
-let velocity=0,shown=-1,infoLocked=false
-$('#info').onpointerenter=()=>infoLocked=true
-$('#info').onpointerleave=()=>infoLocked=false
-$('#info').onclick=()=>openSite(Math.max(0,shown))
-$('#randomSite').onclick=()=>openSite(Math.floor(Math.random()*N))
-c.onpointerdown=e=>{if(!card.hidden){hide();return}if(!e.isPrimary)return
-drag={x:e.clientX,y:e.clientY,m:0,id:hit(e)};hover=null;velocity=0;c.setPointerCapture(e.pointerId)}
-c.onpointermove=e=>{
-if(!drag){if(e.pointerType==='mouse'){hover=hit(e);if(hover!=null)selected=hover;c.style.cursor=hover==null?'grab':'pointer'}return}
-let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.hypot(dx,dy);drag.x=e.clientX;drag.y=e.clientY
-spin-=dx*.007;tilt+=dy*.008;velocity=Math.max(-2,Math.min(2,-dx*.12))}
-c.onpointerup=e=>{if(drag&&drag.m<7&&drag.id!=null)openSite(drag.id);drag=null}
-c.onpointercancel=()=>drag=null;c.onpointerleave=()=>hover=null
-c.onwheel=e=>{e.preventDefault();hover=null;spin+=(e.deltaY||e.deltaX)*.0015}
-function motion(){$('#motion').textContent=paused?'▷ Play':'Ⅱ Pause'}
-motion();$('#motion').onclick=()=>{paused=!paused;velocity=0;motion()}
-d.onkeydown=e=>{if(!card.hidden)return
-if(e.key.startsWith('Arrow')){e.preventDefault();selected=wrap(selected+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1));hover=selected;c.focus()}
-if(e.key==='Enter'&&e.target===c)openSite(hover??shown)}
-function openSite(i){let s=list[i];selected=i;pointer=null;hover=null;title.hidden=true;card.hidden=false;card.querySelector('small').textContent=yearLabel(s)+' / '+s.type;card.querySelector('strong').textContent=s.name;let p=card.querySelectorAll('p');p[0].textContent=s.city+', '+s.country;p[1].textContent=s.architects;let a=card.querySelector('a');a.style.display=s.page?'inline-block':'none';a.href=s.page||'';$('#locate').style.display=hasPoint(s)?'inline-block':'none';if(!hasPoint(s))p[0].textContent+=' · Location pending';let ref=card.querySelector('.source-link');if(ref)ref.remove();if(s.sourceUrl)card.insertAdjacentHTML('beforeend',sourceLink(s));card.querySelector('button').focus()}
-function hide(){card.hidden=true;c.focus()}
-card.querySelector('button').onclick=hide
-let reveal,busy=false
-async function leave(s){
-if(busy)return
-busy=true
-let btn=s?$('#locate'):$('#toMap'),txt=btn.textContent;btn.textContent='Loading map…'
-try{
-if(!reveal){
-await Promise.all([new Promise((resolve,reject)=>{
-let js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.onload=resolve;js.onerror=reject;document.head.appendChild(js)}),
-new Promise(resolve=>{let css=$('#tilesCSS');css.onload=css.onerror=resolve;css.media='all';if(css.sheet)resolve();setTimeout(resolve,3000)})])
-reveal=initMap()}
-document.body.classList.add('ready');hover=null;d.close();card.hidden=true;window.scrollTo(0,0);reveal(s)
-}catch(err){console.error(err);alert('The map could not load. Check your connection and try again.')}
-finally{busy=false;btn.textContent=txt}}
-$('#locate').onclick=()=>leave(list[selected]);$('#toMap').onclick=()=>leave()
-d.oncancel=e=>{e.preventDefault();card.hidden?leave():hide()}
-function start(){infoLocked=false;window.scrollTo(0,0);d.show();resize();requestAnimationFrame(frame)}
-$('#discover').onclick=start;window.addEventListener('resize',resize)
-if(window.ResizeObserver){const watcher=new ResizeObserver(()=>{if(d.open)resize()});watcher.observe($('header'));watcher.observe($('footer'))}
-document.addEventListener('keydown',e=>{if(d.open&&e.key==='Escape'&&!card.hidden&&!$('.menu').classList.contains('open'))hide()})
-let built=0
-function prepare(){
-let end=Math.min(built+(N>500?80:18),N)
-while(built<end)art(built++)
-$('#progress').value=built/N
-if(built<N)requestAnimationFrame(prepare)
-else{start();requestAnimationFrame(()=>$('#boot').remove())}}
-requestAnimationFrame(prepare)
-})()
-</script>
+  </script>
+  <dialog id="atlas" aria-label="Explore My Brutalist Map">
+    <canvas id="field" tabindex="0" aria-label="Panoramic building gallery. Drag to rotate, use arrow keys to browse and press Enter to explore."></canvas>
+    <div class="atlas-tray">
+      <button class="ghost" id="randomSite">Surprise me ↗</button>
+      <div class="focus-line">
+        <button class="step" id="prevSite" aria-label="Previous building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button id="info"><span id="name"></span><small id="place"></small></button>
+        <button class="step" id="nextSite" aria-label="Next building"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <button class="ghost" id="motion" aria-pressed="false">Ⅱ Pause</button>
+      <span class="hint">Drag to rotate <span aria-hidden="true">/</span> Select a building to explore</span>
+    </div>
+    <dialog id="siteCard" aria-labelledby="site-title">
+      <article>
+        <div class="card-top">
+          <small></small>
+          <button class="ghost" id="closeSite" aria-label="Close building details" autofocus>×</button>
+        </div>
+        <strong id="site-title"></strong>
+        <img id="site-photo" alt="" hidden>
+        <p id="site-location"></p>
+        <p id="site-author"></p>
+        <div class="card-actions">
+          <button id="locate">View on map ↗</button>
+          <a id="site-page" target="_blank" rel="noopener noreferrer" hidden>Full page ↗</a>
+          <a id="site-source" target="_blank" rel="noopener noreferrer" hidden>SOS Brutalism ↗</a>
+        </div>
+      </article>
+    </dialog>
+  </dialog>
+  <script>
+(() => {
+  'use strict';
+  const $ = q => document.querySelector(q);
+  const atlas = $('#atlas'), canvas = $('#field'), ctx = canvas.getContext('2d');
+  const card = $('#siteCard'), info = $('#info'), motion = $('#motion');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const list = SITES.slice().sort((a,b) => a.name.localeCompare(b.name));
+  const N = list.length, TAU = Math.PI * 2, GOLD = '#ffd400', BG = '#1a1a1a';
+  const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
+  const smooth = t => (t = clamp(t,0,1), t*t*(3-2*t));
+  const opening = Math.max(0,list.findIndex(s => s.name === 'Espai Verd'));
+  const named = [opening, ...['Torres Blancas','Boston City Hall'].map(n => list.findIndex(s => s.name === n))];
+
+  // Two interleaved Fibonacci lattices. Every record, even without coordinates,
+  // gets one unique point. Only a sparse foreground layer carries large images.
+  const order = Array.from({length:N},(_,i) => i);
+  let seed = 493;
+  for (let k=N-1; k>0; k--) {
+    seed = seed * 16807 % 2147483647;
+    const j = Math.floor(seed / 2147483647 * (k+1));
+    [order[k],order[j]] = [order[j],order[k]];
+  }
+  const featuredCount = Math.min(181,N);
+  const withPhotos = order.filter(i => list[i].photo);
+  const orderByImage = [...new Set([opening,...withPhotos,...named.filter(i => i>=0),...order])];
+  // Put the opening work on the equator. Distribute photographs across latitudes.
+  const foreground = orderByImage.slice(0,featuredCount);
+  let stride = Math.max(1,Math.floor(featuredCount * .618034));
+  function gcd(a,b) { while (b) [a,b] = [b,a%b]; return a }
+  while (gcd(stride,featuredCount)!==1) stride++;
+  const equator = Math.floor(featuredCount/2);
+  const slots = Array.from({length:featuredCount},(_,j) => (equator+j*stride)%featuredCount);
+  // Let the first few genuine covers appear on the front on opening day.
+  const frontSlots = slots.filter(j => {
+    const v = 1-2*(j+.5)/featuredCount;
+    return Math.sqrt(1-v*v)*Math.cos((j-equator)*2.399963229728653) > .58;
+  }).slice(0,7);
+  const imageSlots = [...new Set([equator,...frontSlots,...slots])];
+  foreground.forEach((i,j) => { orderByImage[imageSlots[j]] = i });
+
+  const points = [], byId = new Array(N);
+  function distribute(ids,featured,offset) {
+    ids.forEach((i,j) => {
+      const v = 1 - 2*(j+.5)/ids.length;
+      const u = Math.sqrt(1-v*v), a = (2.399963229728653 * j + offset) % TAU;
+      const p = {i,featured,v,a,sx:Math.sin(a)*u,sz:Math.cos(a)*u,x:0,y:0,z:0,r:0};
+      byId[i] = p;
+      points.push(p);
+    });
+  }
+  distribute(orderByImage.slice(0,featuredCount),true,0);
+  distribute(orderByImage.slice(featuredCount),false,1.387);
+  // When there are more covers than image slots, rotate which covers appear.
+  // Exchange only invisible assignments on the far side during automatic motion.
+  const otherCovers = points.slice(featuredCount).filter(p => list[p.i].photo);
+  let nextCover = 0;
+  function refreshCover(p) {
+    if (!otherCovers.length || !list[p.i].photo) return;
+    for (let j=0; j<otherCovers.length; j++) {
+      const q = otherCovers[nextCover];
+      nextCover = (nextCover+1) % otherCovers.length;
+      if (q.z > -.32) continue;
+      [p.i,q.i] = [q.i,p.i]; byId[p.i]=p; byId[q.i]=q;
+      return;
+    }
+  }
+
+  let width=0, height=0, rx=0, ry=0, scale=1, lensSize=0;
+  let yaw=-byId[opening].a, pitch=Math.asin(byId[opening].v), velocity=0;
+  let centred=opening, shown=-1, hover=null, picked=opening, drag=null, turn=null;
+  let paused=reduced.matches, reading=false, ticket=0, lastTime=0, holdUntil=0, pointer=null;
+  let pinned=null, busy=false, reveal=null, enlargedAt=-Infinity;
+  const portraits = [], hitTargets = [];
+  const colours = ['#d8d6cc','#9aafb3','#e6c690'];
+  const batches = Array.from({length:48},()=>[]);
+  const dotScale = clamp(Math.sqrt(2447/N),.46,1.25);
+  const circle = (g,x,y,r) => { g.beginPath(); g.arc(x,y,r,0,TAU) };
+
+  // Generate only the temporary illustrations in use. Photo canvases are kept
+  // separately so an unavailable cover never leaves a hole in the scene.
+  const facades = new Map(), covers = new Map(), waiting = new Map(), failed = new Set();
+  const maxCovers = 116;
+  let inFlight=0;
+  function discCanvas(size) {
+    const a=document.createElement('canvas');
+    a.width=a.height=size;
+    const g=a.getContext('2d');
+    circle(g,size/2,size/2,size/2); g.clip();
+    return [a,g];
+  }
+  function illustration(i) {
+    const key=(i*31+17)%60;
+    if (facades.has(key)) return facades.get(key);
+    const [a,g]=discCanvas(216);
+    g.scale(1.5,1.5);
+    const sky=['#b0c1c7','#c3c4c0','#d3c4aa','#d9c4a9','#9caeb4','#aeb9af'][key%6];
+    const lime=['#e5e0d1','#bfbcb3','#d7d4ca','#d6ccba','#e3ded2'][(key*13)%5];
+    const shade=['#686c6c','#5a5a58','#656159','#797366'][(key*7)%4];
+    const block=(x,y,w,h,fill) => { g.fillStyle=fill; g.fillRect(x,y,w,h) };
+    block(0,0,144,144,sky);
+    const mid=48+(key*29%53), rise=.17+.045*(key%5), base=7+(key*11%32);
+    for (const side of [-1,1]) {
+      g.save(); g.transform(side,side>0?rise:rise*.82,0,1,mid,base);
+      const wall=side<0?lime:shade, edge=side>0?'#303334':'#888783';
+      const floor=13+key%7, bay=9+(key*11%15);
+      block(0,0,135,190,wall);
+      for (let k=0; k<14; k++) {
+        const y=k*floor, offset=key%3===0?(k%3)*7:0;
+        block(offset,y+floor*.28,128,floor*.68,'#212526');
+        block(offset,y,128,floor*.29,wall);
+        block(offset,y+floor*.26,128,1.8,edge);
+        for (let j=offset; j<120; j+=bay) {
+          block(j,y+floor*.26,2+key%4,floor*.7,wall);
+          if (key%5===0) block(j+5,y+floor*.39,bay*.44,floor*.48,edge);
+        }
+        if (key%4===0) block(offset,y+floor*.72,128,floor*.25,edge);
+        if (key%3===0) block(0,y,offset,floor,wall);
+      }
+      block(0,0,key%4===1?10:3,190,wall);
+      if (key%4===1) block(57,-8,17,195,wall);
+      if (key%4===2) block(30,0,10,190,wall);
+      g.restore();
+    }
+    g.globalAlpha=.16;
+    let grain=key+98;
+    for (let j=0; j<620; j++) {
+      grain=grain*16807%2147483647;
+      const x=grain%144;
+      grain=grain*16807%2147483647;
+      block(x,grain%144,1,1,j%2?'#fff':'#111');
+    }
+    facades.set(key,a);
+    return a;
+  }
+  function loadCovers() {
+    if (!atlas.open || document.hidden) return;
+    for (const [id,state] of waiting) {
+      if (inFlight>=4) break;
+      if (state==='loading') continue;
+      waiting.set(id,'loading'); inFlight++;
+      const img=new Image();
+      img.decoding='async';
+      function complete(ok) {
+        if (ok) {
+          const [a,g]=discCanvas(256);
+          const size=Math.min(img.naturalWidth,img.naturalHeight);
+          g.drawImage(img,(img.naturalWidth-size)/2,(img.naturalHeight-size)/2,size,size,0,0,256,256);
+          covers.set(id,a);
+          if (covers.size>maxCovers) covers.delete(covers.keys().next().value);
+        } else failed.add(id);
+        waiting.delete(id); inFlight--;
+        loadCovers(); requestDraw();
+      }
+      img.onload=()=>complete(img.naturalWidth>0 && img.naturalHeight>0);
+      img.onerror=()=>complete(false);
+      img.src=list[id].photo;
+    }
+  }
+  function artwork(i) {
+    if (list[i].photo && !failed.has(i)) {
+      if (covers.has(i)) {
+        const img=covers.get(i);
+        covers.delete(i); covers.set(i,img);
+        return img;
+      }
+      if (!waiting.has(i)) waiting.set(i,'queued');
+    }
+    return illustration(i);
+  }
+
+  function drawPortrait(p,r,alpha,active=false) {
+    const x=p.x,y=p.y;
+    if (active) {
+      const gap=clamp(r*.086,3,5);
+      circle(ctx,x,y,r+gap); ctx.fillStyle=BG; ctx.fill();
+      circle(ctx,x,y,r+gap); ctx.lineWidth=clamp(r*.046,1.6,2.4); ctx.strokeStyle=GOLD; ctx.stroke();
+      if (r>22 && Math.min(x,y,width-x,height-y)>r+gap+9) {
+        ctx.beginPath(); ctx.lineWidth=1.2;
+        for (const [u,v] of [[1,0],[0,1],[-1,0],[0,-1]]) {
+          ctx.moveTo(x+u*(r+gap+3),y+v*(r+gap+3));
+          ctx.lineTo(x+u*(r+gap+8),y+v*(r+gap+8));
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha=alpha;
+    ctx.drawImage(artwork(p.i),x-r,y-r,2*r,2*r);
+    if (r>4) {
+      circle(ctx,x,y,r-.35); ctx.strokeStyle='rgba(250,248,238,.36)'; ctx.lineWidth=.65; ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  function showName(i) {
+    if (shown===i) return;
+    shown=i;
+    const s=list[i], place=[s.city,s.country,yearLabel(s)].filter(Boolean).join(' · ');
+    $('#name').textContent=s.name; $('#place').textContent=place;
+    info.title=s.name+' · '+place;
+    info.setAttribute('aria-label','Explore '+info.title);
+  }
+  function render(autoMoving) {
+    if (!width || !height) return;
+    const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+    const halfW=width/2, halfH=height/2;
+    let nearest=null;
+    for (const p of points) {
+      const forward=p.sz*cy-p.sx*sy;
+      p.x=halfW+rx*(p.sx*cy+p.sz*sy);
+      p.y=halfH+ry*(p.v*cp-forward*sp);
+      const oldZ=p.z;
+      p.z=p.v*sp+forward*cp;
+      if (p.featured) {
+        if (autoMoving && oldZ>=-.36 && p.z<-.36) refreshCover(p);
+        if (!nearest || p.z>nearest.z) nearest=p;
+      }
+    }
+    // A little hysteresis keeps the caption legible as the sculpture turns.
+    if (nearest.z>byId[centred].z+.015 || byId[centred].z<.15) centred=nearest.i;
+    const current=hover ?? pinned ?? centred;
+    const focus=byId[current], visible=focus.z>-.015;
+    const space=Math.min(focus.x,width-focus.x,focus.y,height-focus.y);
+    const peak=clamp(space-6,7,lensSize);
+    const blend=(hover===null || reduced.matches) ? 1 : smooth((performance.now()-enlargedAt)/125);
+    const lens=peak*(.34+.66*blend);
+    const room=visible?lens+6:0;
+    ctx.globalAlpha=1; ctx.fillStyle=BG; ctx.fillRect(0,0,width,height);
+    portraits.length=0; hitTargets.length=0;
+    for (const bucket of batches) bucket.length=0;
+    for (const p of points) {
+      const z=p.z, f=(z+1)*.5;
+      const dot=Math.max(.46,scale*dotScale*(.48+1.42*f*f));
+      p.r=dot; p.thumb=false;
+      p.base=p.featured && z>.19 ? scale*(2.5+13.8*Math.pow(z,1.38))*(.8+.24*((p.i%7)/6)) : dot;
+      if (z>-.015) hitTargets.push(p);
+      if (visible && p===focus) { p.r=lens; continue }
+      if (p.featured && z>.19) {
+        const full=p.base;
+        const gap=visible?Math.hypot(p.x-focus.x,p.y-focus.y)-room:Infinity;
+        const fade=smooth((z-.19)/.14)*smooth((gap-dot)/(full+2));
+        if (fade>.08) {
+          p.r=Math.min(dot+(full-dot)*fade,gap);
+          p.opacity=(.45+.55*z)*fade;
+          p.thumb=true; portraits.push(p); continue;
+        }
+      }
+      const tint=p.i%9===1?2:p.i%4===2?1:0;
+      const depth=Math.min(15,Math.floor(f*16));
+      batches[depth*3+tint].push(p);
+    }
+    // Batch the background in depth bands instead of sorting thousands of discs.
+    for (let k=0; k<batches.length; k++) {
+      const bucket=batches[k];
+      if (!bucket.length) continue;
+      const z=(Math.floor(k/3)+.5)/8-1;
+      ctx.globalAlpha=z<0 ? .08+.06*(1+z) : .26+.64*z;
+      ctx.fillStyle=colours[k%3]; ctx.beginPath();
+      for (const p of bucket) {
+        ctx.moveTo(p.x+p.r,p.y); ctx.arc(p.x,p.y,p.r,0,TAU);
+      }
+      ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    portraits.sort((a,b)=>a.z-b.z);
+    for (const p of portraits) drawPortrait(p,p.r,p.opacity);
+    if (visible) drawPortrait(focus,lens,1,true);
+    showName(current);
+    if (waiting.size) loadCovers();
+  }
+
+  // Keep the picture inside its own grid row, even when the header wraps.
+  function sizeGallery() {
+    if (!atlas.open) return;
+    atlas.style.setProperty('--top',$('header').offsetHeight+'px');
+    atlas.style.setProperty('--foot',$('footer').offsetHeight+'px');
+    const box=canvas.getBoundingClientRect();
+    const dpr=clamp(window.devicePixelRatio || 1,1,2);
+    width=box.width; height=box.height;
+    if (!width || !height) return;
+    const pixelW=Math.round(width*dpr), pixelH=Math.round(height*dpr);
+    if (canvas.width!==pixelW || canvas.height!==pixelH) {
+      canvas.width=pixelW; canvas.height=pixelH;
+    }
+    ctx.setTransform(pixelW/width,0,0,pixelH/height,0,0);
+    rx=width*.442;
+    ry=Math.min(height*.434,rx*(width<600 ? .96 : .86));
+    const s=Math.sqrt(rx*ry);
+    scale=clamp(s/240,.52,1.63);
+    lensSize=clamp(s*.145,19,66);
+    hover=null; canvas.style.cursor='grab';
+    render(false);
+    requestDraw();
+  }
+  function stopDrawing() {
+    if (ticket) cancelAnimationFrame(ticket);
+    ticket=0; lastTime=0;
+  }
+  function requestDraw() {
+    if (!ticket && atlas.open && !card.open && !document.hidden) ticket=requestAnimationFrame(frame);
+  }
+  function frame(now) {
+    ticket=0;
+    if (!atlas.open || card.open || document.hidden) { lastTime=0; return }
+    const dt=lastTime ? clamp((now-lastTime)/1000,0,.05) : 0;
+    lastTime=now;
+    let moving=false;
+    const free=!paused && !drag && hover===null && !reading;
+    if (turn) {
+      const t=clamp((now-turn.start)/turn.duration,0,1), k=smooth(t);
+      yaw=turn.yaw+k*turn.dx; pitch=turn.pitch+k*turn.dy;
+      if (t===1) turn=null;
+    } else if (free && now>=holdUntil) {
+      pinned=null;
+      yaw=(yaw+dt*(.091+velocity))%TAU;
+      velocity*=Math.exp(-dt*3.8);
+      moving=dt>0;
+    }
+    render(moving);
+    if (turn || free || (hover!==null && !reduced.matches && now-enlargedAt<130)) requestDraw();
+    else lastTime=0;
+  }
+  function centreOn(i,stay=3200) {
+    const p=byId[i], a=-p.a-yaw;
+    const dx=Math.atan2(Math.sin(a),Math.cos(a));
+    const dy=Math.asin(p.v)-pitch;
+    const start=performance.now();
+    const duration=reduced.matches?0:clamp(230+140*Math.hypot(dx,dy),260,590);
+    hover=null; drag=null; velocity=0; pinned=centred=i;
+    holdUntil=start+duration+stay;
+    if (duration) turn={yaw,pitch,dx,dy,start,duration};
+    else { turn=null; yaw+=dx; pitch+=dy }
+    showName(i); requestDraw();
+  }
+  function browse(step) {
+    const i=hover ?? pinned ?? (shown>=0?shown:opening);
+    centreOn((i+N+step)%N);
+  }
+  function clearSelection() {
+    hover=pinned=turn=null; velocity=0; holdUntil=0;
+  }
+  function motionLabel() {
+    motion.textContent=paused?'▷ Play':'Ⅱ Pause';
+    motion.setAttribute('aria-pressed',String(paused));
+    motion.setAttribute('aria-label',paused?'Resume rotation':'Pause rotation');
+  }
+  motion.onclick=()=>{
+    paused=!paused; velocity=0; hover=null;
+    if (!paused) holdUntil=0;
+    motionLabel(); requestDraw();
+  };
+  if (reduced.addEventListener) reduced.addEventListener('change',()=>{
+    if (reduced.matches) {
+      paused=true; velocity=0;
+      if (turn) centreOn(pinned);
+      motionLabel(); requestDraw();
+    }
+  });
+  $('#prevSite').onclick=()=>browse(-1);
+  $('#nextSite').onclick=()=>browse(1);
+  info.onpointerenter=()=>{reading=true};
+  info.onpointerleave=()=>{reading=false; requestDraw()};
+  info.onclick=()=>openSite(shown>=0?shown:opening);
+  $('#randomSite').onclick=()=>{
+    let i=Math.floor(Math.random()*N);
+    if (N>1 && i===shown) i=(i+1)%N;
+    openSite(i);
+  };
+
+  function local(e) {
+    const b=canvas.getBoundingClientRect();
+    return {x:e.clientX-b.left,y:e.clientY-b.top};
+  }
+  function pick(x,y,touch,preview=false) {
+    if (Math.hypot((x-width/2)/rx,(y-height/2)/ry)>1.16) return null;
+    let best=null, fallback=null, score=Infinity;
+    for (const p of hitTargets) {
+      const dx=x-p.x, dy=y-p.y;
+      const reach=Math.max(touch?20:9,p.r+3,preview?p.base+3:0);
+      if (Math.abs(dx)>reach || Math.abs(dy)>reach) continue;
+      const distance=Math.hypot(dx,dy);
+      if (distance>reach) continue;
+      // A click belongs to the visible lens. Hover uses the original size so
+      // an enlarged dot cannot trap the cursor over a neighbouring picture.
+      if (p.i===shown && distance<=p.r+2) {
+        if (!preview || hover===null || distance<=Math.max(11,p.base+2)) return p.i;
+        fallback=p.i; continue;
+      }
+      const radius=preview?p.base:p.r;
+      const underPhoto=(p.thumb || (preview && p.featured && p.z>.27)) && distance<=radius+2;
+      const rank=distance-(underPhoto?28:0)-Math.min(radius,15)*.35-p.z;
+      if (rank<score) { best=p.i; score=rank }
+    }
+    return best ?? fallback;
+  }
+  canvas.onpointerdown=e=>{
+    if (!e.isPrimary || e.button!==0 || card.open) return;
+    const {x,y}=local(e);
+    const id=pick(x,y,e.pointerType!=='mouse');
+    pointer=e.pointerId;
+    drag={x,y,yaw,pitch,id,lastX:x,lastTime:e.timeStamp,moved:false};
+    velocity=0; turn=null;
+    canvas.setPointerCapture(pointer);
+  };
+  canvas.onpointermove=e=>{
+    if (!e.isPrimary || card.open) return;
+    const {x,y}=local(e);
+    if (drag && pointer===e.pointerId) {
+      const dx=x-drag.x, dy=y-drag.y;
+      if (!drag.moved && Math.hypot(dx,dy)<6) return;
+      drag.moved=true; hover=pinned=null; holdUntil=0;
+      canvas.style.cursor='grabbing';
+      yaw=drag.yaw+dx*1.35/rx;
+      pitch=clamp(drag.pitch-dy*1.35/ry,-Math.PI/2,Math.PI/2);
+      const dt=Math.max(8,e.timeStamp-drag.lastTime);
+      velocity=clamp((x-drag.lastX)*900/(rx*dt),-1.6,1.6);
+      drag.lastX=x; drag.lastTime=e.timeStamp;
+      requestDraw();
+    } else if (!drag && !turn && (e.pointerType==='mouse' || e.pointerType==='pen')) {
+      const id=pick(x,y,false,true);
+      if (hover===id) return;
+      enlargedAt=id===shown ? -Infinity : performance.now();
+      hover=id; velocity=0;
+      canvas.style.cursor=hover===null?'grab':'pointer';
+      requestDraw();
+    }
+  };
+  function endDrag(e) {
+    if (pointer!==e.pointerId || !drag) return;
+    const {id,moved,lastTime}=drag;
+    drag=null; pointer=null; hover=null;
+    canvas.style.cursor='grab';
+    if (paused || reduced.matches || e.timeStamp-lastTime>90) velocity=0;
+    if (!moved && id!==null) openSite(id);
+    else requestDraw();
+  }
+  canvas.onpointerup=endDrag;
+  canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if (pointer!==e.pointerId) return;
+    pointer=drag=hover=null; velocity=0;
+    canvas.style.cursor='grab'; requestDraw();
+  };
+  canvas.onpointerleave=()=>{
+    if (!drag && hover!==null) {
+      hover=null; canvas.style.cursor='grab'; requestDraw();
+    }
+  };
+  canvas.addEventListener('wheel',e=>{
+    if (e.ctrlKey || card.open) return;
+    e.preventDefault(); clearSelection();
+    const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    yaw+=clamp(delta*(e.deltaMode===1 ? .027 : .0016),-.55,.55);
+    requestDraw();
+  },{passive:false});
+  atlas.onkeydown=e=>{
+    if (card.open || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(e.key)) {
+      e.preventDefault();
+      browse(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);
+    } else if (e.target===canvas && (e.key==='Enter'||e.key===' ')) {
+      e.preventDefault(); openSite(hover ?? pinned ?? shown);
+    }
+  };
+
+  function setLink(a,url) {
+    a.hidden=!url;
+    if (url) a.href=url;
+    else a.removeAttribute('href');
+  }
+  function openSite(i) {
+    if (!list[i] || card.open || busy) return;
+    const s=list[i];
+    picked=i; drag=pointer=null; clearSelection(); stopDrawing();
+    card.querySelector('small').textContent=[yearLabel(s),s.type].filter(Boolean).join(' / ');
+    $('#site-title').textContent=s.name;
+    $('#site-location').textContent=[s.city,s.country].filter(Boolean).join(', ')+(hasPoint(s)?'':' · Location pending');
+    $('#site-author').textContent=s.architects || '';
+    $('#locate').hidden=!hasPoint(s);
+    setLink($('#site-page'),s.page || s.pageUrl);
+    setLink($('#site-source'),s.sourceUrl);
+    const img=$('#site-photo');
+    img.hidden=true;
+    img.onload=()=>{ if (card.open && i===picked) img.hidden=false };
+    img.onerror=()=>{ img.hidden=true };
+    if (s.photo && !failed.has(i)) img.src=s.photo;
+    else img.removeAttribute('src');
+    card.showModal();
+    card.scrollTop=0;
+  }
+  $('#closeSite').onclick=()=>card.close();
+  card.onclick=e=>{
+    if (e.target!==card) return;
+    const b=card.getBoundingClientRect();
+    if (e.clientX<b.left || e.clientX>b.right || e.clientY<b.top || e.clientY>b.bottom) card.close();
+  };
+  card.onclose=()=>{
+    if (!atlas.open || card.open) return;
+    reading=false; canvas.style.cursor='grab';
+    centreOn(picked);
+  };
+
+  // Load Leaflet on the first visit only. The original catalogue objects are
+  // passed to the map so the correct marker is found after sorting this gallery.
+  async function leave(site) {
+    if (busy) return;
+    busy=true;
+    const button=site?$('#locate'):$('#toMap'), label=button.textContent;
+    button.textContent='Loading map…';
+    try {
+      if (!reveal) {
+        await Promise.all([
+          new Promise((resolve,reject)=>{
+            if (window.L) { resolve(); return }
+            const js=document.createElement('script');
+            js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+            js.onload=resolve; js.onerror=reject; document.head.appendChild(js);
+          }),
+          new Promise(resolve=>{
+            const css=$('#tilesCSS');
+            css.onload=css.onerror=resolve; css.media='all';
+            if (css.sheet) resolve();
+            else setTimeout(resolve,3000);
+          })
+        ]);
+        reveal=initMap();
+      }
+      stopDrawing(); clearSelection(); drag=pointer=null;
+      document.body.classList.add('ready');
+      if (card.open) card.close();
+      atlas.close(); window.scrollTo(0,0); reveal(site);
+    } catch (err) {
+      console.error(err);
+      if (!atlas.open) start();
+      alert('The map could not load. Check your connection and try again.');
+    } finally { busy=false; button.textContent=label }
+  }
+  $('#locate').onclick=()=>{ if (hasPoint(list[picked])) leave(list[picked]) };
+  $('#toMap').onclick=()=>leave();
+  function start() {
+    if (atlas.open) return;
+    reading=false; lastTime=0;
+    window.scrollTo(0,0);
+    atlas.show();
+    sizeGallery();
+  }
+  $('#discover').onclick=start;
+  window.addEventListener('resize',sizeGallery);
+  if (window.ResizeObserver) {
+    const observer=new ResizeObserver(sizeGallery);
+    observer.observe($('header')); observer.observe($('footer')); observer.observe(canvas);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden) stopDrawing();
+    else { loadCovers(); requestDraw() }
+  });
+  motionLabel();
+  $('#progress').value=.5;
+  requestAnimationFrame(()=>{
+    start();
+    $('#progress').value=1;
+    requestAnimationFrame(()=>$('#boot').remove());
+  });
+})();
+  </script>
 <script>
 function initMap(){
     // ---- FILTER DEFINITIONS ----
@@ -614,7 +1190,7 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
     }
 
     // ---- MAP SETUP ----
-    const map = L.map('map', { scrollWheelZoom: true }).setView([48.7, 8.2], 4);
+    const map = L.map('map', { scrollWheelZoom: true, zoomSnap: 0, trackResize: false });
 
     const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
     const OSM_TILE_OPTIONS = {
@@ -679,10 +1255,43 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
 
     addOpenStreetMapLayer(map);
 
-    // Fix icon misalignment on first load
-    requestAnimationFrame(() => {
-      map.invalidateSize();
+    // Retain the full clickable area and the geographic anchor at world scale.
+    map.on('zoomend', () => {
+      const zoom = map.getZoom();
+      const scale = zoom < 1.5 ? 0.55 : zoom < 3 ? 0.7 : zoom < 5 ? 0.85 : 1;
+      map.getContainer().style.setProperty('--pin-scale', scale);
     });
+
+    // Fit the plotted buildings in screen pixels, independent of latitude and monitor size.
+    // Once a visitor pans, zooms or picks a building, keep that view on resize.
+    let overviewBounds = null;
+    map.on('movestart', () => { overviewBounds = null; });
+
+    function fitBuildings(bounds) {
+      const size = map.getSize();
+      const gap = Math.min(42, Math.max(16, Math.round(Math.min(size.x, size.y) * 0.035)));
+      map.fitBounds(bounds, {
+        paddingTopLeft: [gap, gap + 28],
+        paddingBottomRight: [gap, gap],
+        animate: false
+      });
+      overviewBounds = bounds;
+    }
+
+    function resizeMap() {
+      const el = map.getContainer();
+      const oldSize = map.getSize();
+      if (el.clientWidth === oldSize.x && el.clientHeight === oldSize.y) return;
+      map.invalidateSize({animate: false});
+      if (overviewBounds) fitBuildings(overviewBounds);
+    }
+
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(resizeMap);
+      observer.observe(map.getContainer());
+    } else {
+      window.addEventListener('resize', resizeMap);
+    }
 
     const layerGroup = L.layerGroup().addTo(map);
 
@@ -717,7 +1326,7 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
         if (!hasPoint(site)) return null;
         const marker = L.marker(site.coords, { icon: YellowIcon }).addTo(layerGroup);
         marker.bindPopup(`
-          <div style="min-width:220px">
+          <div style="min-width:min(220px, 100vw - 90px)">
             <div style="font-weight:800;margin-bottom:2px;text-transform:uppercase">${siteText(site.name)}</div>
             <div style="font-size:13px;color:#ccc">${siteText(site.city)}, ${siteText(site.country)}</div>
             <div style="font-size:13px">Year: <strong>${site.year || 'Unknown'}</strong></div>
@@ -737,8 +1346,10 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
       updateCount(data.length, placed.length);
 
       if (placed.length) {
-        const group = L.featureGroup(placed);
-        map.fitBounds(group.getBounds().pad(0.2));
+        fitBuildings(L.latLngBounds(placed.map(marker => marker.getLatLng())));
+      } else {
+        overviewBounds = null;
+        if (!Number.isFinite(map.getZoom())) map.fitWorld();
       }
     }
 
@@ -820,6 +1431,9 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
             li.setAttribute('aria-expanded',String(!detail.hidden));
             return;
           }
+          if (map.getContainer().getBoundingClientRect().top < document.querySelector('header').offsetHeight) {
+            window.scrollTo(0, 0);
+          }
           map.setView(site.coords, 13);
           if (markers[idx]) {
             markers[idx].openPopup();
@@ -841,7 +1455,17 @@ populateSelect("condition-select", CONDITION_LABELS, "All conditions");
     const initialData = getFiltered();
     renderMarkers(initialData);
     renderResults(initialData);
-return function(s){map.invalidateSize();if(s && hasPoint(s)){selectedContinent=selectedCountry=selectedCondition=selectedType='All';continentSelect.value=conditionSelect.value=typeSelect.value='All';searchBox.value='';updateCountryOptions();refresh();map.setView(s.coords,15);markers[SITES.indexOf(s)].openPopup();document.getElementById('map').scrollIntoView({block:'center'})}}
+    return function revealMap(site) {
+      resizeMap();
+      if (!site || !hasPoint(site)) return;
+      selectedContinent = selectedCountry = selectedCondition = selectedType = 'All';
+      continentSelect.value = conditionSelect.value = typeSelect.value = 'All';
+      searchBox.value = '';
+      updateCountryOptions();
+      refresh();
+      map.setView(site.coords, 15);
+      markers[SITES.indexOf(site)].openPopup();
+    };
 }
 
 </script>
